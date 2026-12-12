@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>One Thing — Start the one thing in 60 seconds</title>
+<meta name="description" content="Stop planning everything. Type the thing you keep avoiding, shrink it to a 60-second first step, and start.">
+<meta name="theme-color" content="#12100E">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23FF5C28'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>1</text></svg>">
+<style>
+  :root{
+    --ink:#12100E; --paper:#F6F1E9; --paper2:#EFE7DA; --accent:#FF5C28; --accent-d:#E04A1B;
+    --muted:#7A7268; --line:#E2D9CA; --card:#FFFDF9; --green:#1E7A4C;
+    --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+  }
+  .wrap{width:100%; max-width:560px; padding:28px 20px 40px; flex:1; display:flex; flex-direction:column}
+  header{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.02em; font-size:17px}
+  .logo .dot{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900}
+  .stats{text-align:right; font-size:12px; color:var(--muted); line-height:1.5}
+  .stats b{color:var(--ink); font-size:15px}
+  h1{font-size:clamp(34px,9vw,52px); line-height:1.04; letter-spacing:-.03em; margin:26px 0 10px; font-weight:900}
+  h1 .hl{color:var(--accent)}
+  .sub{font-size:16px; color:#4A453E; line-height:1.55; margin:0 0 4px}
+  .sub-zh{font-size:13px; color:var(--muted); margin:0 0 26px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:0 10px 30px rgba(18,16,14,.06)}
+  label.step-label{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:12px}
+  label.step-label .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:0}
+  textarea{
+    width:100%; border:2px solid var(--line); border-radius:14px; padding:14px 16px;
+    font-size:18px; line-height:1.45; font-family:inherit; resize:none; background:#fff; color:var(--ink); outline:none;
+  }
+  textarea:focus{border-color:var(--accent)}
+  textarea::placeholder{color:#B9B0A1}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
+  .chip{border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; color:#4A453E}
+  .chip:active{background:var(--paper2)}
+  .btn{
+    display:block; width:100%; border:none; cursor:pointer; border-radius:16px;
+    font-family:inherit; font-weight:800; text-align:center;
+  }
+  .btn-primary{background:var(--accent); color:#fff; font-size:19px; padding:18px; margin-top:16px; box-shadow:0 8px 20px rgba(255,92,40,.35)}
+  .btn-primary:active{background:var(--accent-d); transform:scale(.99)}
+  .btn-primary:disabled{background:#D8D0C2; box-shadow:none; cursor:default}
+  .btn-ghost{background:transparent; color:var(--muted); font-size:14px; padding:12px; font-weight:600}
+  .hint{font-size:12.5px; color:var(--muted); text-align:center; margin-top:10px; line-height:1.5}
+  /* step 2 */
+  #step2{display:none}
+  .your-task{font-size:13px; color:var(--muted); margin-bottom:6px; word-break:break-word}
+  .your-task b{color:var(--ink)}
+  .first-step{font-size:clamp(22px,6vw,28px); font-weight:900; line-height:1.3; letter-spacing:-.01em; margin:4px 0 6px}
+  .first-step-zh{font-size:15px; color:#4A453E; line-height:1.55; margin:0 0 8px}
+  .why{font-size:13px; color:var(--muted); line-height:1.55; background:var(--paper); border-radius:12px; padding:12px 14px; margin:14px 0 4px}
+  .btn-start{background:var(--ink); color:#fff; font-size:22px; padding:22px; margin-top:18px; border-radius:18px}
+  .btn-start:active{transform:scale(.99)}
+  .btn-start small{display:block; font-size:12.5px; font-weight:600; color:#CFC7B8; margin-top:4px; letter-spacing:.06em}
+  .row{display:flex; gap:10px; margin-top:10px}
+  .row .btn{flex:1}
+  .btn-outline{background:#fff; border:1.5px solid var(--line); color:var(--ink); font-size:14px; padding:13px}
+  /* timer overlay */
+  #timerOverlay{
+    position:fixed; inset:0; background:var(--ink); color:#fff; z-index:50;
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;
+  }
+  #timerOverlay.show{display:flex}
+  .t-task{font-size:13px; color:#A79E8F; max-width:420px; line-height:1.5; margin-bottom:6px; word-break:break-word}
+  .t-step{font-size:clamp(20px,5.5vw,26px); font-weight:800; line-height:1.35; max-width:460px; margin-bottom:26px}
+  .ring-wrap{position:relative; width:min(72vw,300px); height:min(72vw,300px)}
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg)}
+  .ring-bg{fill:none; stroke:#2C2823; stroke-width:10}
+  .ring-fg{fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .25s linear}
+  .t-num{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(56px,16vw,84px); font-weight:900; letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+  .t-round{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#A79E8F; margin-top:22px}
+  .t-controls{display:flex; gap:10px; margin-top:26px}
+  .t-btn{background:#241F1A; color:#fff; border:1px solid #3A342C; border-radius:14px; padding:14px 22px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit}
+  .t-btn:active{background:#322B23}
+  /* ask */
+  #askOverlay{position:fixed; inset:0; background:var(--paper); z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center}
+  #askOverlay.show{display:flex}
+  .ask-q{font-size:clamp(28px,8vw,40px); font-weight:900; letter-spacing:-.02em; line-height:1.15; margin:0 0 8px; max-width:460px}
+  .ask-sub{font-size:14px; color:var(--muted); margin:0 0 30px; max-width:420px; line-height:1.55}
+  .ask-btns{width:100%; max-width:420px; display:flex; flex-direction:column; gap:12px}
+  .btn-done{background:var(--green); color:#fff; font-size:20px; padding:20px}
+  .btn-more{background:var(--ink); color:#fff; font-size:18px; padding:18px}
+  /* done card */
+  #doneSection{display:none}
+  .done-card{
+    background:var(--ink); color:#fff; border-radius:24px; padding:28px 24px; position:relative; overflow:hidden;
+  }
+  .done-card::after{content:""; position:absolute; right:-50px; top:-50px; width:170px; height:170px; border-radius:50%; background:var(--accent); opacity:.9}
+  .dc-kicker{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#FFB59D; font-weight:800; position:relative; z-index:1}
+  .dc-title{font-size:30px; font-weight:900; letter-spacing:-.02em; margin:10px 0 14px; position:relative; z-index:1; line-height:1.15}
+  .dc-task{font-size:17px; line-height:1.5; color:#EDE6DA; position:relative; z-index:1; word-break:break-word}
+  .dc-meta{display:flex; gap:22px; margin-top:22px; position:relative; z-index:1}
+  .dc-meta div b{display:block; font-size:24px; font-weight:900}
+  .dc-meta div span{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#A79E8F}
+  .dc-foot{margin-top:22px; font-size:12px; color:#A79E8F; position:relative; z-index:1}
+  .share-tip{font-size:13.5px; color:#4A453E; line-height:1.6; margin:16px 2px 0}
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600;
+    opacity:0; pointer-events:none; transition:all .25s; z-index:99; max-width:90vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  footer{font-size:12px; color:var(--muted); text-align:center; padding:18px 20px 26px; line-height:1.7}
+  .history{margin-top:22px}
+  .history h3{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  .h-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-bottom:8px; font-size:13.5px}
+  .h-item .ht{word-break:break-word}
+  .h-item .hm{color:var(--muted); white-space:nowrap; font-size:12px}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="dot">1</span> One Thing</div>
+    <div class="stats"><b id="statTotal">0</b> done<br><span id="statToday">0 today</span></div>
+  </header>
+
+  <!-- STEP 1 -->
+  <main id="step1">
+    <h1>Stop planning<br>everything.<br><span class="hl">Start the one thing.</span></h1>
+    <p class="sub">Type the thing you keep avoiding. We shrink it to a first step you can finish in 60 seconds.</p>
+    <p class="sub-zh">别再列一堆计划了。把你一直拖着的那件事打进来，只做 60 秒。</p>
+
+    <div class="card">
+      <label class="step-label" for="taskInput"><span class="n">1</span> The thing you keep avoiding</label>
+      <textarea id="taskInput" rows="2" maxlength="140" placeholder="e.g. Write the report I've been putting off…" autocomplete="off"></textarea>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">Finish my homework</button>
+        <button class="chip" type="button">Clean my desk</button>
+        <button class="chip" type="button">Reply to that email</button>
+        <button class="chip" type="button">Go for a run</button>
+        <button class="chip" type="button">写完那篇拖了很久的稿子</button>
+      </div>
+      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds →</button>
+      <p class="hint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
+    </div>
+
+    <div class="history" id="historyBox" style="display:none">
+      <h3>Recently done · 最近完成</h3>
+      <div id="historyList"></div>
+    </div>
+  </main>
+
+  <!-- STEP 2 -->
+  <main id="step2">
+    <h1 style="margin-top:18px">Your first<br><span class="hl">60 seconds.</span></h1>
+    <p class="sub">Not the whole task. Just this one tiny step.</p>
+    <p class="sub-zh">不用做完整件事，只做这一步。</p>
+    <div class="card">
+      <label class="step-label"><span class="n">2</span> Do only this</label>
+      <p class="your-task">Your thing: <b id="echoTask"></b></p>
+      <p class="first-step" id="firstStep"></p>
+      <p class="first-step-zh" id="firstStepZh"></p>
+      <div class="why" id="whyBox"></div>
+      <button class="btn btn-start" id="startBtn">Start 60 seconds<small>开始 60 秒 · 只做这一步</small></button>
+      <div class="row">
+        <button class="btn btn-outline" id="anotherStepBtn" type="button">↻ Another first step</button>
+        <button class="btn btn-outline" id="backBtn" type="button">← Change my thing</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DONE -->
+  <main id="doneSection">
+    <h1 style="margin-top:18px">You started.<br><span class="hl">That's the hard part.</span></h1>
+    <p class="sub">Screenshot this card and post it where people can see it. Starting is contagious.</p>
+    <p class="sub-zh">截图这张卡，发到评论区报个数。开始，是会传染的。</p>
+    <div class="done-card" id="doneCard">
+      <div class="dc-kicker">One Thing · Done</div>
+      <div class="dc-title">I did the one thing.</div>
+      <div class="dc-task" id="dcTask"></div>
+      <div class="dc-meta">
+        <div><b id="dcMinutes">1</b><span>× 60 seconds</span></div>
+        <div><b id="dcTotal">1</b><span>Total done</span></div>
+        <div><b id="dcDate"></b><span>Date</span></div>
+      </div>
+      <div class="dc-foot">Stop planning everything. Start the one thing in 60 seconds.</div>
+    </div>
+    <p class="share-tip">📸 Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
+    <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
+    <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
+    <button class="btn btn-ghost" id="againBtn">Do another one thing →</button>
+  </main>
+</div>
+
+<!-- TIMER -->
+<div id="timerOverlay" role="dialog" aria-label="60 second timer">
+  <p class="t-task" id="tTask"></p>
+  <p class="t-step" id="tStep"></p>
+  <div class="ring-wrap">
+    <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"></circle><circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90"></circle></svg>
+    <div class="t-num" id="tNum">60</div>
+  </div>
+  <p class="t-round" id="tRound">Minute 1</p>
+  <div class="t-controls">
+    <button class="t-btn" id="pauseBtn">Pause</button>
+    <button class="t-btn" id="giveUpBtn">Stop</button>
+  </div>
+</div>
+
+<!-- ASK -->
+<div id="askOverlay" role="dialog" aria-label="Time is up">
+  <p class="ask-q">Time's up.<br>Done — or one more minute?</p>
+  <p class="ask-sub" id="askSub">做完了，还是再来一分钟？</p>
+  <div class="ask-btns">
+    <button class="btn btn-done" id="doneBtn">✓ Done · 做完了</button>
+    <button class="btn btn-more" id="moreBtn">+ One more minute · 再来一分钟</button>
+    <button class="btn btn-ghost" id="notYetBtn">Not yet — back to my step</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>One Thing — built in one week for Merry Shipmas.<br>只做一件事 · 60 秒开始</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- rule-based shrinking ---------- */
+  // Each rule: keywords (EN + ZH), list of [en, zh] first steps, why.
+  var RULES = [
+    { k:["write","essay","report","article","blog","draft","paper","script","稿","写","作文","文章","报告","文案","脚本","日记","论文"],
+      s:[["Open the document and write only the title. Nothing else.","打开文档，只写标题。别的什么都不写。"],
+         ["Write one bad first sentence. Bad is fine — blank is the enemy.","写一句很烂的第一句。烂没关系，空白才是敌人。"],
+         ["Type three bullet points of what it needs to say. No full sentences.","打三条要点，说清它要讲什么。不用写完整句子。"]],
+      w:"A blank page blocks you. A title and one bad sentence turn 'write it' into 'fix it' — much easier." },
+    { k:["study","learn","homework","exam","review","memorize","背","学","作业","复习","考试","单词","刷题","课程"],
+      s:[["Open the book or app to the exact page. Just look at the first question.","打开书或 App 到那一页，只看第一道题。"],
+         ["Read the first paragraph out loud once. That's the whole job.","把第一段大声读一遍。这就是全部任务。"],
+         ["Write down the first word or formula you need to learn, three times.","把第一个要学的单词或公式，写三遍。"]],
+      w:"Starting to study feels huge. Looking at one page is tiny — and tiny gets done." },
+    { k:["run","exercise","workout","gym","walk","yoga","push","跑","运动","健身","锻炼","散步","瑜伽","俯卧撑"],
+      s:[["Put your shoes on and stand at the door. You may stop there.","穿上鞋，站到门口。你可以在那里停下。"],
+         ["Do 10 jumping jacks right where you are. That's it.","就在原地做 10 个开合跳。就这些。"],
+         ["Walk to the nearest corner and back. One minute, no more.","走到最近的路口再走回来。一分钟，不多走。"]],
+      w:"You don't need motivation to exercise. You need shoes on feet. Motion creates motivation." },
+    { k:["clean","tidy","organize","room","desk","wash","laundry","打扫","整理","收拾","洗","房间","桌子","衣服","碗"],
+      s:[["Pick up exactly 5 things and put them where they belong.","只拿 5 样东西，放回它们该在的地方。"],
+         ["Clear one small square of the desk. Only that square.","清出一小块桌面。只清那一块。"],
+         ["Take out one bag of trash. One bag, then stop if you want.","拎一袋垃圾出去。一袋，想停就停。"]],
+      w:"'Clean the room' is a mountain. Five objects is a molehill you can actually climb." },
+    { k:["email","reply","message","call","text","send","回","邮件","消息","打电话","联系","发给","微信"],
+      s:[["Open the conversation and type only the first line: 'Hi, about…'","打开对话，只打第一句：「你好，关于……」"],
+         ["Write the reply in your notes app first — messy is fine.","先在备忘录里写回复，乱一点没关系。"],
+         ["Find the contact and open the chat. You don't have to send yet.","找到联系人，打开聊天框。还不用发。"]],
+      w:"The reply feels heavy because it's unwritten. One first line makes it a draft, not a threat." },
+    { k:["code","build","app","website","program","bug","代码","编程","网站","开发","做个","项目"],
+      s:[["Open the project and run it once. Just see it alive.","打开项目，运行一次。先看它活着。"],
+         ["Write the name of the one function you need, as a comment.","把你要写的那个函数名，写成一行注释。"],
+         ["Create the empty file it will live in. Empty is progress.","建好它要待的空文件。空，也是进度。"]],
+      w:"Big builds stall at 'where do I start'. A running project and one named function answer that." },
+    { k:["design","draw","poster","logo","edit","video","photo","设计","画","海报","剪辑","视频","修图","做图"],
+      s:[["Open the canvas and place the title text. Ugly placement is fine.","打开画布，放上标题文字。放得丑没关系。"],
+         ["Pick one reference you like and put it beside your canvas.","找一张你喜欢的参考图，放在画布旁边。"],
+         ["Drop in the main image or shape. Don't adjust anything yet.","把主图或主形状拖进去。先别调任何东西。"]],
+      w:"Design blocks on the blank canvas. One element on screen turns staring into arranging." },
+    { k:["read","book","chapter","读","看书","阅读","章节"],
+      s:[["Open to the bookmark and read just the first page.","翻到书签处，只读第一页。"],
+         ["Read one paragraph, then say in one sentence what it said.","读一段，然后用一句话说它讲了什么。"],
+         ["Put the book on your pillow where you'll see it tonight.","把书放到枕头上，今晚你会看见它。"]],
+      w:"'Read the book' is vague. One page is a finish line you can see." },
+    { k:["money","pay","bill","invoice","tax","form","apply","账","付","交费","发票","税","表格","申请","报名"],
+      s:[["Open the form or bill and fill in only your name.","打开表格或账单，只填你的名字。"],
+         ["Find the exact amount and write it on a sticky note.","查清确切金额，写在便利贴上。"],
+         ["Gather the one document it asks for. Just that one.","把要的那份材料找出来。只找那一份。"]],
+      w:"Admin feels endless until the first field is filled. After that it's just finishing." },
+    { k:["plan","prepare","organize the","schedule","计划","准备","安排","策划"],
+      s:[["Write the first date or deadline at the top of a blank page.","在一张白纸顶部，写下第一个日期或截止时间。"],
+         ["List 3 things it needs. Not how — just what.","列出它需要的 3 样东西。不写怎么做，只写要什么。"],
+         ["Send yourself one message: 'First step is…' and finish the sentence.","给自己发一条消息：「第一步是……」把这句写完。"]],
+      w:"Planning becomes procrastination when it's all planning. One dated line makes it real." },
+    { k:["get up","wake","sleep","shower","起床","睡觉","洗澡"],
+      s:[["Sit up and put both feet on the floor. Stay there 10 seconds.","坐起来，双脚踩地。停 10 秒。"],
+         ["Stand up and open the curtain or window. Light first.","站起来，拉开窗帘或窗户。先有光。"],
+         ["Turn on the shower water. You don't have to get in yet.","打开淋浴的水。还不用进去。"]],
+      w:"The first physical move is the whole battle. Feet on the floor wins most of it." },
+    { k:["job","resume","cv","interview","工作","简历","面试","投递","求职"],
+      s:[["Open your resume and fix only the first line.","打开简历，只改第一行。"],
+         ["Save one job posting you could apply to. Just save it.","收藏一个你能投的岗位。只收藏。"],
+         ["Write one sentence about what you're good at. One sentence.","写一句你擅长什么。就一句。"]],
+      w:"Job hunting feels like judgment. One saved posting is just a click — and clicks compound." }
+  ];
+  var GENERIC = [
+    ["Open whatever it needs — the app, the file, the drawer. Just open it.","打开它需要的东西——App、文件或抽屉。只打开。"],
+    ["Do the smallest visible piece: one item, one line, one corner.","做最小的那一块：一件东西、一行字、一个角落。"],
+    ["Set up the tools for it and lay them out. Setup counts.","把要用的工具摆出来。准备，也算开始。"],
+    ["Write down, in one sentence, what 'done' looks like for this.","用一句话写下：这件事做到什么样算完成。"]
+  ];
+
+  function shrink(task, seed){
+    var t = task.toLowerCase();
+    for (var i=0;i<RULES.length;i++){
+      for (var j=0;j<RULES[i].k.length;j++){
+        if (t.indexOf(RULES[i].k[j]) !== -1){
+          var opts = RULES[i].s;
+          return { step: opts[seed % opts.length], why: RULES[i].w };
+        }
+      }
+    }
+    return { step: GENERIC[seed % GENERIC.length],
+      why: "Big tasks hide their first step. Making it physical and tiny removes the hiding place." };
+  }
+
+  /* ---------- state ---------- */
+  var state = { task:"", seed:0, step:null, why:"", round:1, timerId:null, left:60, paused:false, total:0, today:0 };
+  var CIRC = 2 * Math.PI * 90;
+
+  function loadStats(){
+    try{
+      var raw = localStorage.getItem("onething_v1");
+      var data = raw ? JSON.parse(raw) : { total:0, items:[] };
+      state.total = data.total || 0;
+      var todayStr = new Date().toDateString();
+      state.today = (data.items||[]).filter(function(x){ return new Date(x.at).toDateString() === todayStr; }).length;
+      renderHistory(data.items||[]);
+    }catch(e){ state.total = 0; state.today = 0; }
+    $("statTotal").textContent = state.total;
+    $("statToday").textContent = state.today + " today";
+  }
+  function saveCompletion(){
+    try{
+      var raw = localStorage.getItem("onething_v1");
+      var data = raw ? JSON.parse(raw) : { total:0, items:[] };
+      data.total = (data.total||0) + 1;
+      data.items = data.items || [];
+      data.items.unshift({ task: state.task, minutes: state.round, at: Date.now() });
+      data.items = data.items.slice(0, 30);
+      localStorage.setItem("onething_v1", JSON.stringify(data));
+      return data;
+    }catch(e){ return { total: state.total+1, items:[] }; }
+  }
+  function renderHistory(items){
+    if (!items.length){ $("historyBox").style.display="none"; return; }
+    $("historyBox").style.display="block";
+    var html = "";
+    items.slice(0,5).forEach(function(x){
+      var d = new Date(x.at);
+      var ds = (d.getMonth()+1) + "/" + d.getDate();
+      html += '<div class="h-item"><span class="ht">✓ ' + escapeHtml(x.task) + '</span><span class="hm">' + x.minutes + ' min · ' + ds + '</span></div>';
+    });
+    $("historyList").innerHTML = html;
+  }
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------- step 1 ---------- */
+  var input = $("taskInput"), shrinkBtn = $("shrinkBtn");
+  input.addEventListener("input", function(){ shrinkBtn.disabled = !input.value.trim(); });
+  input.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); if (!shrinkBtn.disabled) goStep2(); }
+  });
+  $("chips").addEventListener("click", function(e){
+    if (e.target.classList.contains("chip")){
+      input.value = e.target.textContent.trim();
+      shrinkBtn.disabled = false;
+      goStep2();
+    }
+  });
+  shrinkBtn.addEventListener("click", goStep2);
+
+  function goStep2(){
+    state.task = input.value.trim();
+    if (!state.task) return;
+    state.seed = 0; state.round = 1;
+    applyStep();
+    $("step1").style.display = "none";
+    $("doneSection").style.display = "none";
+    $("step2").style.display = "block";
+    window.scrollTo(0,0);
+  }
+  function applyStep(){
+    var r = shrink(state.task, state.seed);
+    state.step = r.step; state.why = r.why;
+    $("echoTask").textContent = state.task;
+    $("firstStep").textContent = r.step[0];
+    $("firstStepZh").textContent = r.step[1];
+    $("whyBox").textContent = "Why this works: " + r.why;
+  }
+  $("anotherStepBtn").addEventListener("click", function(){ state.seed++; applyStep(); });
+  $("backBtn").addEventListener("click", function(){
+    $("step2").style.display="none"; $("step1").style.display="block"; input.focus();
+  });
+
+  /* ---------- timer ---------- */
+  var ring = $("ringFg");
+  ring.style.strokeDasharray = CIRC;
+  ring.style.strokeDashoffset = 0;
+
+  function startTimer(){
+    state.left = 60; state.paused = false;
+    $("pauseBtn").textContent = "Pause";
+    $("tTask").textContent = state.task;
+    $("tStep").textContent = state.step[0];
+    $("tRound").textContent = "Minute " + state.round + " · 第 " + state.round + " 分钟";
+    $("timerOverlay").classList.add("show");
+    $("askOverlay").classList.remove("show");
+    drawTimer();
+    clearInterval(state.timerId);
+    state.timerId = setInterval(tick, 250);
+    state._last = Date.now();
+  }
+  function drawTimer(){
+    $("tNum").textContent = Math.ceil(state.left);
+    ring.style.strokeDashoffset = CIRC * (1 - state.left/60);
+  }
+  function tick(){
+    var now = Date.now();
+    var dt = (now - state._last)/1000; state._last = now;
+    if (state.paused) return;
+    state.left -= dt;
+    if (state.left <= 0){
+      state.left = 0; drawTimer();
+      clearInterval(state.timerId);
+      beep();
+      if (navigator.vibrate) navigator.vibrate([120,60,120]);
+      $("timerOverlay").classList.remove("show");
+      $("askSub").textContent = "You did " + state.round + " minute" + (state.round>1?"s":"") + " on: " + state.task + " · 做完了，还是再来一分钟？";
+      $("askOverlay").classList.add("show");
+      return;
+    }
+    drawTimer();
+  }
+  function beep(){
+    try{
+      var ctx = new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.18].forEach(function(off){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.type="sine";
+        g.gain.setValueAtTime(0.0001, ctx.currentTime+off);
+        g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime+off+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+off+0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime+off); o.stop(ctx.currentTime+off+0.2);
+      });
+    }catch(e){}
+  }
+  $("startBtn").addEventListener("click", startTimer);
+  $("pauseBtn").addEventListener("click", function(){
+    state.paused = !state.paused;
+    state._last = Date.now();
+    this.textContent = state.paused ? "Resume" : "Pause";
+  });
+  $("giveUpBtn").addEventListener("click", function(){
+    clearInterval(state.timerId);
+    $("timerOverlay").classList.remove("show");
+    toast("Stopped. The step is still here when you're ready.");
+  });
+
+  /* ---------- ask ---------- */
+  $("moreBtn").addEventListener("click", function(){ state.round++; startTimer(); });
+  $("notYetBtn").addEventListener("click", function(){
+    $("askOverlay").classList.remove("show");
+    toast("No pressure. Start again when ready.");
+  });
+  $("doneBtn").addEventListener("click", function(){
+    $("askOverlay").classList.remove("show");
+    var data = saveCompletion();
+    state.total = data.total;
+    var d = new Date();
+    $("dcTask").textContent = "“" + state.task + "”";
+    $("dcMinutes").textContent = state.round;
+    $("dcTotal").textContent = data.total;
+    $("dcDate").textContent = (d.getMonth()+1) + "/" + d.getDate();
+    $("step2").style.display="none";
+    $("doneSection").style.display="block";
+    window.scrollTo(0,0);
+    loadStats();
+  });
+  $("againBtn").addEventListener("click", function(){
+    input.value = ""; shrinkBtn.disabled = true;
+    $("doneSection").style.display="none"; $("step1").style.display="block";
+    input.focus(); window.scrollTo(0,0);
+  });
+
+  /* ---------- share ---------- */
+  function resultText(){
+    return "I did the one thing: “" + state.task + "” — started in " + state.round + " × 60 seconds with One Thing. Stop planning everything. Start the one thing.";
+  }
+  $("copyBtn").addEventListener("click", function(){
+    var txt = resultText();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("Copied. Paste it anywhere."); }, function(){ toast(txt); });
+    } else { toast(txt); }
+  });
+  $("saveCardBtn").addEventListener("click", function(){
+    var W=1080, H=1350;
+    var c = document.createElement("canvas"); c.width=W; c.height=H;
+    var x = c.getContext("2d");
+    x.fillStyle = "#12100E"; x.fillRect(0,0,W,H);
+    x.fillStyle = "#FF5C28"; x.beginPath(); x.arc(W-60, 60, 260, 0, Math.PI*2); x.fill();
+    x.fillStyle = "#FFB59D"; x.font = "800 34px sans-serif";
+    x.fillText("ONE THING · DONE", 80, 150);
+    x.fillStyle = "#FFFFFF"; x.font = "900 92px sans-serif";
+    x.fillText("I did the", 80, 270); x.fillText("one thing.", 80, 380);
+    x.font = "400 46px sans-serif"; x.fillStyle = "#EDE6DA";
+    wrapText(x, "“" + state.task + "”", 80, 500, W-160, 62);
+    var d = new Date();
+    x.fillStyle = "#FFFFFF"; x.font = "900 84px sans-serif";
+    x.fillText(String(state.round), 80, 1030);
+    x.fillText(String(state.total), 420, 1030);
+    x.fillText((d.getMonth()+1)+"/"+d.getDate(), 760, 1030);
+    x.font = "700 26px sans-serif"; x.fillStyle = "#A79E8F";
+    x.fillText("× 60 SECONDS", 80, 1075); x.fillText("TOTAL DONE", 420, 1075); x.fillText("DATE", 760, 1075);
+    x.font = "400 30px sans-serif"; x.fillStyle = "#A79E8F";
+    x.fillText("Stop planning everything.", 80, 1210);
+    x.fillText("Start the one thing in 60 seconds.", 80, 1255);
+    var a = document.createElement("a");
+    a.download = "one-thing-done.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+    toast("Card saved. Post it where people will see it.");
+  });
+  function wrapText(x, text, px, py, maxW, lh){
+    var words = text.split(""), line = "", y = py;
+    for (var i=0;i<words.length;i++){
+      var test = line + words[i];
+      if (x.measureText(test).width > maxW && line){ x.fillText(line, px, y); line = words[i]; y += lh; if (y > py + lh*4) break; }
+      else line = test;
+    }
+    if (line) x.fillText(line, px, y);
+  }
+
+  loadStats();
+  // Focus input on desktop for instant start; avoid popping keyboard on mobile.
+  if (window.matchMedia("(pointer:fine)").matches) input.focus();
+})();
+</script>
+</body>
+</html>
