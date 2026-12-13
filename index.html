@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v4-feedback-fix-1213: saved-state clarity after @chris-3 feedback -->
+<!-- v5-dynamic-1213: real anonymous stats + completion wall via API (v4 feedback fix kept) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -195,6 +195,19 @@
   .done-history h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
   .h-item .just{color:#8FE3B4; font-weight:750}
 
+  .live-line{display:flex; align-items:center; gap:9px; margin:16px 2px 0; font-size:13.5px; color:var(--ink-dim); line-height:1.55}
+  .live-line .pulse{flex:none; width:8px; height:8px; border-radius:50%; background:#3CBF7C; box-shadow:0 0 0 0 rgba(60,191,124,.5); animation:livePulse 2.4s ease-out infinite}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(60,191,124,.45)} 70%{box-shadow:0 0 0 8px rgba(60,191,124,0)} 100%{box-shadow:0 0 0 0 rgba(60,191,124,0)}}
+  .live-line b{color:#8FE3B4; font-variant-numeric:tabular-nums; font-size:15px}
+  .live-line .zh{color:var(--muted); font-size:12.5px}
+  .wall{margin-top:22px}
+  .wall h3{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:800}
+  .wall h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
+  .w-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line-soft); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim)}
+  .w-item .wc{word-break:break-word}
+  .w-item .wc .dot2{color:var(--accent2)}
+  .w-item .wm{color:var(--muted); white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums}
+
   .toast{
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
     background:#F5F0E8; color:#14120F; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:650;
@@ -260,6 +273,7 @@
         <button class="chip" type="button">预约看牙</button>
       </div>
       <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds</button>
+      <p class="live-line" id="liveLine" style="display:none" role="status"><span class="pulse" aria-hidden="true"></span><span id="liveLineText"></span></p>
       <p class="fineprint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
     </div>
 
@@ -318,6 +332,10 @@
       <h3>Your done list <span>你的完成列表</span></h3>
       <div id="doneHistoryList"></div>
     </div>
+    <div class="wall" id="wallBox" style="display:none">
+      <h3>Finished just now <span>刚刚完成的人</span></h3>
+      <div id="wallList"></div>
+    </div>
     <p class="share-tip">📸 Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
     <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
     <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
@@ -372,113 +390,113 @@
   /* ---------- rule-based shrinking ---------- */
   // Each rule: keywords (EN + ZH), list of [en, zh] first steps, why.
   var RULES = [
-    { k:["write","essay","report","article","blog","draft","paper","script","稿","写","作文","文章","报告","文案","脚本","日记","论文"],
+    { id:"writing", k:["write","essay","report","article","blog","draft","paper","script","稿","写","作文","文章","报告","文案","脚本","日记","论文"],
       s:[["Open the document and write only the title. Nothing else.","打开文档，只写标题。别的什么都不写。"],
          ["Write one bad first sentence. Bad is fine — blank is the enemy.","写一句很烂的第一句。烂没关系，空白才是敌人。"],
          ["Type three bullet points of what it needs to say. No full sentences.","打三条要点，说清它要讲什么。不用写完整句子。"]],
       w:"A blank page blocks you. A title and one bad sentence turn 'write it' into 'fix it' — much easier." },
-    { k:["study","learn","homework","exam","review","memorize","背","学","作业","复习","考试","单词","刷题","课程"],
+    { id:"study", k:["study","learn","homework","exam","review","memorize","背","学","作业","复习","考试","单词","刷题","课程"],
       s:[["Open the book or app to the exact page. Just look at the first question.","打开书或 App 到那一页，只看第一道题。"],
          ["Read the first paragraph out loud once. That's the whole job.","把第一段大声读一遍。这就是全部任务。"],
          ["Write down the first word or formula you need to learn, three times.","把第一个要学的单词或公式，写三遍。"]],
       w:"Starting to study feels huge. Looking at one page is tiny — and tiny gets done." },
-    { k:["run","exercise","workout","gym","walk","yoga","push","跑步","晨跑","慢跑","长跑","公里","运动","健身","锻炼","散步","瑜伽","俯卧撑"],
+    { id:"exercise", k:["run","exercise","workout","gym","walk","yoga","push","跑步","晨跑","慢跑","长跑","公里","运动","健身","锻炼","散步","瑜伽","俯卧撑"],
       s:[["Put your shoes on and stand at the door. You may stop there.","穿上鞋，站到门口。你可以在那里停下。"],
          ["Do 10 jumping jacks right where you are. That's it.","就在原地做 10 个开合跳。就这些。"],
          ["Walk to the nearest corner and back. One minute, no more.","走到最近的路口再走回来。一分钟，不多走。"]],
       w:"You don't need motivation to exercise. You need shoes on feet. Motion creates motivation." },
-    { k:["clean","tidy","organize","room","desk","wash","laundry","cook","打扫","整理","收拾","洗衣服","房间","桌子","衣服","碗","做饭","洗碗","倒垃圾","拖地","晾衣服","厨房"],
+    { id:"cleaning", k:["clean","tidy","organize","room","desk","wash","laundry","cook","打扫","整理","收拾","洗衣服","房间","桌子","衣服","碗","做饭","洗碗","倒垃圾","拖地","晾衣服","厨房"],
       s:[["Pick up exactly 5 things and put them where they belong.","只拿 5 样东西，放回它们该在的地方。"],
          ["Clear one small square of the desk. Only that square.","清出一小块桌面。只清那一块。"],
          ["Take out one bag of trash. One bag, then stop if you want.","拎一袋垃圾出去。一袋，想停就停。"],
          ["Wash exactly one bowl, or boil one pot of water. One thing.","只洗一个碗，或者只烧一壶水。只做一样。"]],
       w:"'Clean the room' is a mountain. Five objects is a molehill you can actually climb." },
-    { k:["email","reply","message","call","text","send","回","邮件","消息","打电话","联系","发给","微信"],
+    { id:"messaging", k:["email","reply","message","call","text","send","回","邮件","消息","打电话","联系","发给","微信"],
       s:[["Open the conversation and type only the first line: 'Hi, about…'","打开对话，只打第一句：「你好，关于……」"],
          ["Write the reply in your notes app first — messy is fine.","先在备忘录里写回复，乱一点没关系。"],
          ["Find the contact and open the chat. You don't have to send yet.","找到联系人，打开聊天框。还不用发。"]],
       w:"The reply feels heavy because it's unwritten. One first line makes it a draft, not a threat." },
-    { k:["code","build","app","website","program","bug","代码","编程","网站","开发","做个","项目"],
+    { id:"coding", k:["code","build","app","website","program","bug","代码","编程","网站","开发","做个","项目"],
       s:[["Open the project and run it once. Just see it alive.","打开项目，运行一次。先看它活着。"],
          ["Write the name of the one function you need, as a comment.","把你要写的那个函数名，写成一行注释。"],
          ["Create the empty file it will live in. Empty is progress.","建好它要待的空文件。空，也是进度。"]],
       w:"Big builds stall at 'where do I start'. A running project and one named function answer that." },
-    { k:["post","publish","upload","share it","发视频","发一条","发个视频","发布","发帖","上传","投稿","上架","发出去"],
+    { id:"publishing", k:["post","publish","upload","share it","发视频","发一条","发个视频","发布","发帖","上传","投稿","上架","发出去"],
       s:[["Open the publish page and paste in the title. Title only.","打开发布页，只把标题填进去。"],
          ["Pick the cover or first image. One image, no tweaking.","选好封面或第一张图。只选，不调。"],
          ["Write the first line of the caption. One line, then stop.","写文案的第一句。写完就停。"]],
       w:"Publishing feels like judgment day. A filled title turns it into a form you just finish." },
-    { k:["apologize","sorry","meet","invite","visit","party","道歉","道个歉","赔不是","和好","赴约","聚会","见面","约人","表白","请客","串门","拜访"],
+    { id:"social", k:["apologize","sorry","meet","invite","visit","party","道歉","道个歉","赔不是","和好","赴约","聚会","见面","约人","表白","请客","串门","拜访"],
       s:[["Type the first sentence in your notes: 'Hey, I've been meaning to…'","先在备忘录打第一句：「那个，我一直想跟你说……」"],
          ["Pick one concrete time and place. Write it down, don't send yet.","定一个具体时间和地点。先写下来，还不用发。"],
          ["Open their profile or chat. Just look at it for 10 seconds.","打开他的主页或聊天框，看 10 秒就行。"]],
       w:"Social things feel risky because they're unsaid. One drafted sentence makes it words, not a leap." },
-    { k:["meeting","present","slides","ppt","weekly report","开会","汇报","方案","周报","日报","会议","演示","述职","总结"],
+    { id:"work-report", k:["meeting","present","slides","ppt","weekly report","开会","汇报","方案","周报","日报","会议","演示","述职","总结"],
       s:[["Open a blank doc and write the three headings you'll need.","打开空白文档，写下你要的三个小标题。"],
          ["Drop in last time's file or template. Reuse beats restart.","把上次的文件或模板拖进来。复用胜过重来。"],
          ["Write the one number or result that matters most, at the top.","把最重要的那个数字或结果，写在最上面。"]],
       w:"Reports stall on 'where do I start'. Three headings answer that — the rest is filling in." },
-    { k:["design","draw","poster","logo","edit","video","photo","设计","画","海报","剪辑","视频","修图","做图"],
+    { id:"design", k:["design","draw","poster","logo","edit","video","photo","设计","画","海报","剪辑","视频","修图","做图"],
       s:[["Open the canvas and place the title text. Ugly placement is fine.","打开画布，放上标题文字。放得丑没关系。"],
          ["Pick one reference you like and put it beside your canvas.","找一张你喜欢的参考图，放在画布旁边。"],
          ["Drop in the main image or shape. Don't adjust anything yet.","把主图或主形状拖进去。先别调任何东西。"]],
       w:"Design blocks on the blank canvas. One element on screen turns staring into arranging." },
-    { k:["read","book","chapter","读","看书","阅读","章节"],
+    { id:"reading", k:["read","book","chapter","读","看书","阅读","章节"],
       s:[["Open to the bookmark and read just the first page.","翻到书签处，只读第一页。"],
          ["Read one paragraph, then say in one sentence what it said.","读一段，然后用一句话说它讲了什么。"],
          ["Put the book on your pillow where you'll see it tonight.","把书放到枕头上，今晚你会看见它。"]],
       w:"'Read the book' is vague. One page is a finish line you can see." },
-    { k:["save money","budget","记账","存钱","省钱","预算","理财"],
+    { id:"saving", k:["save money","budget","记账","存钱","省钱","预算","理财"],
       s:[["Open your banking app and move the smallest amount you can — even ¥1 counts.","打开银行 App，转一笔最小的金额——哪怕 1 块也算。"],
          ["Write down today's one expense. Just today's, just one.","记下今天的一笔支出。就今天，就一笔。"],
          ["Open your balance and look at the number for 10 seconds. Looking is step one.","打开余额，看那个数字 10 秒。看，就是第一步。"]],
       w:"Saving feels like a lifestyle overhaul. One tiny transfer is a fact, and facts beat intentions." },
-    { k:["money","pay","bill","invoice","tax","form","apply","还钱","报销","工资","账","付","交费","缴费","水电费","话费","房租","发票","税","表格","申请","报名"],
+    { id:"admin", k:["money","pay","bill","invoice","tax","form","apply","还钱","报销","工资","账","付","交费","缴费","水电费","话费","房租","发票","税","表格","申请","报名"],
       s:[["Open the form or bill and fill in only your name.","打开表格或账单，只填你的名字。"],
          ["Find the exact amount and write it on a sticky note.","查清确切金额，写在便利贴上。"],
          ["Gather the one document it asks for. Just that one.","把要的那份材料找出来。只找那一份。"]],
       w:"Admin feels endless until the first field is filled. After that it's just finishing." },
-    { k:["plan","prepare","organize the","schedule","计划","准备","安排","策划"],
+    { id:"planning", k:["plan","prepare","organize the","schedule","计划","准备","安排","策划"],
       s:[["Write the first date or deadline at the top of a blank page.","在一张白纸顶部，写下第一个日期或截止时间。"],
          ["List 3 things it needs. Not how — just what.","列出它需要的 3 样东西。不写怎么做，只写要什么。"],
          ["Send yourself one message: 'First step is…' and finish the sentence.","给自己发一条消息：「第一步是……」把这句写完。"]],
       w:"Planning becomes procrastination when it's all planning. One dated line makes it real." },
-    { k:["get up","wake","sleep","shower","起床","睡觉","洗澡"],
+    { id:"wake-up", k:["get up","wake","sleep","shower","起床","睡觉","洗澡"],
       s:[["Sit up and put both feet on the floor. Stay there 10 seconds.","坐起来，双脚踩地。停 10 秒。"],
          ["Stand up and open the curtain or window. Light first.","站起来，拉开窗帘或窗户。先有光。"],
          ["Turn on the shower water. You don't have to get in yet.","打开淋浴的水。还不用进去。"]],
       w:"The first physical move is the whole battle. Feet on the floor wins most of it." },
-    { k:["job","resume","cv","interview","工作","简历","面试","投递","求职"],
+    { id:"job", k:["job","resume","cv","interview","工作","简历","面试","投递","求职"],
       s:[["Open your resume and fix only the first line.","打开简历，只改第一行。"],
          ["Save one job posting you could apply to. Just save it.","收藏一个你能投的岗位。只收藏。"],
          ["Write one sentence about what you're good at. One sentence.","写一句你擅长什么。就一句。"]],
       w:"Job hunting feels like judgment. One saved posting is just a click — and clicks compound." },
-    { k:["doctor","dentist","medicine","checkup","appointment","看牙","看医生","吃药","体检","预约","挂号","医院","复查"],
+    { id:"health", k:["doctor","dentist","medicine","checkup","appointment","看牙","看医生","吃药","体检","预约","挂号","医院","复查"],
       s:[["Open the booking page or find the clinic's number. Just find it.","打开预约页面或找出诊所电话。先找到就行。"],
          ["Put the medicine where you'll see it — next to your cup.","把药放到看得见的地方——杯子旁边。"],
          ["Write down the one symptom or question you'll ask about.","写下你要问的那一个症状或问题。"]],
       w:"Health tasks carry fear, so they wait. Finding the number is not the appointment — it's just a number." },
-    { k:["scroll","quit","habit","刷手机","熬夜","戒","玩手机","拖延症","早睡"],
+    { id:"habits", k:["scroll","quit","habit","刷手机","熬夜","戒","玩手机","拖延症","早睡"],
       s:[["Put the phone face-down in another room. One minute only.","把手机扣着放到另一个房间。只放一分钟。"],
          ["Turn on Do Not Disturb for the next hour. One tap.","打开接下来一小时的勿扰模式。点一下就行。"],
          ["Set tonight's alarm 15 minutes earlier. Just set it.","把今晚的闹钟提前 15 分钟。先设好。"]],
       w:"You can't out-willpower a phone in your hand. Moving it one room away does the work for you." },
-    { k:["trip","travel","flight","hotel","ticket","pack","订票","机票","酒店","行李","出行","旅游","火车票"],
+    { id:"travel", k:["trip","travel","flight","hotel","ticket","pack","订票","机票","酒店","行李","出行","旅游","火车票"],
       s:[["Open the booking app and search your dates. Search only.","打开订票 App，搜你的日期。只搜，不订。"],
          ["Put one thing in the bag: charger, or ID. One thing.","往包里放一样东西：充电器，或证件。只放一样。"],
          ["Write the departure date at the top of your notes.","把出发日期写在备忘录最上面。"]],
       w:"Trips feel like twenty decisions. A search with real dates collapses them into one." },
-    { k:["buy","shop","order","return","买","购物","下单","退货","快递","采购"],
+    { id:"shopping", k:["buy","shop","order","return","买","购物","下单","退货","快递","采购"],
       s:[["Write the exact item name in your notes. Exact, not 'something'.","把要买的东西写确切：具体名字，不是「某个东西」。"],
          ["Open the store page and look at the price. Look only.","打开商品页，看一眼价格。只看。"],
          ["Find the receipt or order number. Just locate it.","找出小票或订单号。先找到它。"]],
       w:"Vague shopping lists never finish. One exact item name turns browsing into buying." },
-    { k:["fix","repair","broken","修理","维修","坏了","修好","漏水","换灯泡"],
+    { id:"repair", k:["fix","repair","broken","修理","维修","坏了","修好","漏水","换灯泡"],
       s:[["Look at the broken thing for 10 seconds. Name what's wrong.","盯着坏掉的东西看 10 秒，说出它哪里坏了。"],
          ["Find the one tool it needs and put it beside it.","找出它需要的那件工具，放在它旁边。"],
          ["Take a photo of it. A photo makes asking for help easy.","给它拍张照。有照片，求助就容易了。"]],
       w:"Broken things wait because the fix is unclear. Naming the problem is half the repair." },
-    { k:["english","speak","listen","vocabulary","英语","口语","听力","单词","发音","练听力"],
+    { id:"language", k:["english","speak","listen","vocabulary","英语","口语","听力","单词","发音","练听力"],
       s:[["Say one sentence out loud in the language you're learning.","用你在学的语言，大声说一句话。"],
          ["Listen to 60 seconds of audio. Just listen, no notes.","听 60 秒音频。只听，不记笔记。"],
          ["Write 3 words you want to use today. Only 3.","写下今天想用的 3 个词。只要 3 个。"]],
@@ -497,16 +515,16 @@
       for (var j=0;j<RULES[i].k.length;j++){
         if (t.indexOf(RULES[i].k[j]) !== -1){
           var opts = RULES[i].s;
-          return { step: opts[seed % opts.length], why: RULES[i].w };
+          return { step: opts[seed % opts.length], why: RULES[i].w, category: RULES[i].id };
         }
       }
     }
-    return { step: GENERIC[seed % GENERIC.length],
+    return { step: GENERIC[seed % GENERIC.length], category: "generic",
       why: "Big tasks hide their first step. Making it physical and tiny removes the hiding place." };
   }
 
   /* ---------- state ---------- */
-  var state = { task:"", seed:0, step:null, why:"", round:1, timerId:null, left:60, paused:false, total:0, today:0 };
+  var state = { task:"", seed:0, step:null, why:"", category:"generic", round:1, timerId:null, left:60, paused:false, total:0, today:0 };
   var CIRC = 2 * Math.PI * 90;
 
   function loadStats(){
@@ -623,7 +641,7 @@
   }
   function applyStep(){
     var r = shrink(state.task, state.seed);
-    state.step = r.step; state.why = r.why;
+    state.step = r.step; state.why = r.why; state.category = r.category || "generic";
     $("echoTask").textContent = state.task;
     $("firstStep").textContent = r.step[0];
     $("firstStepZh").textContent = r.step[1];
@@ -735,6 +753,7 @@
       $("savedLineText").innerHTML = "Kept for this visit only — this browser blocked storage, so save the card image to keep it.<br><span class=\"zh\">这次先记下了，但浏览器拦了保存，存一张完成卡图更保险。</span>";
     }
     renderDoneHistory(data.items || []);
+    reportCompletion();
     showSection("doneSection", 2);
     window.scrollTo(0,0);
     loadStats();
@@ -836,7 +855,80 @@
     if (line) x.fillText(line, px, y);
   }
 
+  /* ---------- live stats (real, anonymous; hidden when API is down) ---------- */
+  // Deploy: replace with the Cloudflare Worker address after deployment,
+  // e.g. "https://one-thing-api.<your-subdomain>.workers.dev" (see DEPLOY-CF.md).
+  var API_BASE = "https://one-thing-api.gongbenwucang507.workers.dev";
+  var CATEGORY_LABELS = {
+    "writing":["Writing","写作"], "study":["Studying","学习"], "exercise":["Exercise","运动"],
+    "cleaning":["Cleaning up","清洁家务"], "messaging":["A message","消息联系"], "coding":["Coding","代码开发"],
+    "publishing":["Publishing","发布"], "social":["A social step","社交"], "work-report":["Work report","工作汇报"],
+    "design":["Design","设计"], "reading":["Reading","阅读"], "saving":["Saving money","存钱记账"],
+    "admin":["Bills & forms","账务行政"], "planning":["Planning","计划准备"], "wake-up":["Getting up","起床作息"],
+    "job":["Job hunt","求职"], "health":["Health","健康就医"], "habits":["A habit","习惯"],
+    "travel":["Travel","出行"], "shopping":["Shopping","购物"], "repair":["A repair","修理"],
+    "language":["Language practice","语言练习"], "generic":["One thing","一件事"]
+  };
+  function apiFetch(path, opts, timeoutMs){
+    return new Promise(function(resolve, reject){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); reject(new Error("timeout")); }, timeoutMs || 2000);
+      var o = opts || {};
+      if (ctrl) o.signal = ctrl.signal;
+      fetch(API_BASE + path, o).then(function(r){
+        clearTimeout(timer);
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(resolve, function(e){ clearTimeout(timer); reject(e); });
+    });
+  }
+  function relTime(ts){
+    var diff = (Date.now() - new Date(ts).getTime()) / 1000;
+    if (diff < 90) return "just now · 刚刚";
+    if (diff < 3600) { var m = Math.max(1, Math.round(diff/60)); return m + " min ago · " + m + " 分钟前"; }
+    if (diff < 86400) { var h = Math.round(diff/3600); return h + "h ago · " + h + " 小时前"; }
+    var d = new Date(ts); return (d.getMonth()+1) + "/" + d.getDate();
+  }
+  function renderLive(stats){
+    var n = stats.today_completions;
+    if (typeof n !== "number") return;
+    var el = $("liveLine"), txt = $("liveLineText");
+    if (n > 0){
+      txt.innerHTML = "<b>" + n + "</b> " + (n === 1 ? "person" : "people") + " finished a first step today. <span class=\"zh\">今天已有 " + n + " 人完成第一步。</span>";
+    } else {
+      txt.innerHTML = "No one has finished a first step yet today — be the first. <span class=\"zh\">今天还没人完成，第一个就是你。</span>";
+    }
+    el.style.display = "flex";
+    renderWall(stats);
+  }
+  function renderWall(stats){
+    var recent = stats.recent || [];
+    if (!recent.length){ $("wallBox").style.display = "none"; return; }
+    var html = "";
+    recent.slice(0,8).forEach(function(x){
+      var lab = CATEGORY_LABELS[x.category] || CATEGORY_LABELS.generic;
+      html += '<div class="w-item"><span class="wc"><span class="dot2">●</span> ' + escapeHtml(lab[0]) + ' · ' + escapeHtml(lab[1]) + '</span><span class="wm">' + (x.minutes||1) + ' min · ' + relTime(x.ts) + '</span></div>';
+    });
+    $("wallList").innerHTML = html;
+    $("wallBox").style.display = "block";
+  }
+  function hideLive(){
+    $("liveLine").style.display = "none";
+    $("wallBox").style.display = "none";
+  }
+  function fetchStats(){
+    apiFetch("/api/stats", {}, 2000).then(renderLive, hideLive);
+  }
+  function reportCompletion(){
+    apiFetch("/api/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category: state.category || "generic", minutes: state.round })
+    }, 3000).then(fetchStats, function(){ /* silent: local save already done */ });
+  }
+
   loadStats();
+  fetchStats();
   // Focus input on desktop for instant start; avoid popping keyboard on mobile.
   if (window.matchMedia("(pointer:fine)").matches) input.focus();
 })();
