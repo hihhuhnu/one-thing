@@ -9,7 +9,7 @@ Most to-do apps make procrastination worse: longer lists, more planning, more gu
 ## How it works
 
 1. Type the thing you have been avoiding.
-2. It shrinks it to a concrete first step you can finish in 60 seconds (rule-based shrinking by task type — writing, studying, exercise, cleaning, messages, code, design, reading, admin, planning, waking up, job hunting, plus a generic fallback), then starts a full-screen 60-second timer.
+2. It shrinks it to a concrete first step you can finish in 60 seconds (rule-based shrinking across 22 task types — writing, studying, exercise, housework, messages, code, publishing, social, work reports, design, reading, saving money, admin, planning, waking up, job hunting, health, phone habits, travel, shopping, repairs, language practice — plus a generic fallback; every step is physical and immediately doable), then starts a full-screen 60-second timer.
 3. When time is up, it asks one question: done, or one more minute? Completions are recorded locally, and finishing generates a shareable completion card (screenshot or saved PNG) showing what you started and how many 60-second rounds it took.
 
 ## Design choices
