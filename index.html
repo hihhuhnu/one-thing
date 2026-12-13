@@ -10,7 +10,7 @@
 <style>
   :root{
     --bg:#0C0B09; --bg2:#14120F;
-    --ink:#F5F0E8; --ink-dim:#CFC7B8; --muted:#8E8676;
+    --ink:#F5F0E8; --ink-dim:#CFC7B8; --muted:#9C9484;
     --accent:#FF5C28; --accent2:#FF8A3D; --accent-d:#E04A1B;
     --green:#2FA866;
     --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
@@ -20,7 +20,12 @@
     --ease:cubic-bezier(.22,.9,.28,1);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{color-scheme:dark}
   html,body{margin:0;padding:0}
+  body{touch-action:manipulation}
+  .skip{position:absolute; left:16px; top:-60px; z-index:200; background:var(--ink); color:#14120F; font-weight:750; font-size:14px; padding:10px 16px; border-radius:10px; text-decoration:none; transition:top .2s var(--ease)}
+  .skip:focus-visible{top:14px}
+  .btn:focus-visible,.chip:focus-visible,.t-btn:focus-visible{outline:2px solid var(--accent2); outline-offset:3px}
   body{
     background:
       radial-gradient(1100px 520px at 50% -180px, rgba(255,92,40,.16), rgba(255,92,40,0) 62%),
@@ -32,7 +37,7 @@
     min-height:100dvh; display:flex; flex-direction:column; align-items:center;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
-  .wrap{width:100%; max-width:600px; padding:22px 20px 44px; flex:1; display:flex; flex-direction:column}
+  .wrap{width:100%; max-width:600px; padding:22px 20px calc(44px + env(safe-area-inset-bottom)); flex:1; display:flex; flex-direction:column}
 
   /* header */
   header{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
@@ -47,9 +52,11 @@
   .rail span.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 
   /* hero */
-  .kicker{font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--accent2); margin:26px 0 0}
-  h1{font-size:clamp(36px,9.5vw,56px); line-height:1.02; letter-spacing:-.035em; margin:12px 0 14px; font-weight:900}
-  h1 .hl{background:linear-gradient(92deg,var(--accent) 10%,var(--accent2) 90%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .display{font-size:clamp(36px,9.5vw,56px); line-height:1.04; letter-spacing:-.035em; margin:30px 0 14px; font-weight:900; text-wrap:balance}
+  .display .strike{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--accent); text-decoration-thickness:.065em; text-underline-offset:.1em}
+  .display .period{color:var(--accent)}
+  .enter{animation:rise .65s var(--ease) both}
+  .enter-2{animation-delay:.09s} .enter-3{animation-delay:.18s}
   .sub{font-size:16px; color:var(--ink-dim); line-height:1.6; margin:0 0 5px; max-width:480px}
   .sub-zh{font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 26px}
 
@@ -72,13 +79,14 @@
   .hint{font-size:12.5px; color:var(--muted); line-height:1.5}
   #charCount{font-variant-numeric:tabular-nums}
   .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px}
-  .chip{border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; color:var(--ink-dim); font-family:inherit; transition:all .18s var(--ease)}
+  .chip{border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:999px; padding:11px 16px; min-height:44px; font-size:13px; cursor:pointer; color:var(--ink-dim); font-family:inherit; transition:border-color .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease)}
   .chip:hover{border-color:rgba(255,92,40,.55); color:var(--ink); transform:translateY(-1px); background:rgba(255,92,40,.08)}
   .chip:active{transform:scale(.97)}
   .btn{display:block; width:100%; border:none; cursor:pointer; border-radius:16px; font-family:inherit; font-weight:800; text-align:center; transition:transform .15s var(--ease), box-shadow .2s, background .2s, opacity .2s}
   .btn:active{transform:scale(.985)}
   .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent) 55%,var(--accent-d)); color:#fff; font-size:18.5px; padding:18px; margin-top:18px; box-shadow:0 12px 30px rgba(255,92,40,.32), inset 0 1px 0 rgba(255,255,255,.3); letter-spacing:-.01em}
-  .btn-primary:hover{box-shadow:0 16px 38px rgba(255,92,40,.42), inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn-primary:hover{box-shadow:0 16px 38px rgba(255,92,40,.42), inset 0 1px 0 rgba(255,255,255,.3); transform:translateY(-1px)}
+  .btn-primary:active{transform:scale(.985)}
   .btn-primary:disabled{background:rgba(255,255,255,.09); color:#6E675B; box-shadow:none; cursor:default}
   .btn-ghost{background:transparent; color:var(--muted); font-size:14px; padding:12px; font-weight:600}
   .btn-ghost:hover{color:var(--ink-dim)}
@@ -92,7 +100,8 @@
   .why{font-size:13px; color:var(--muted); line-height:1.6; background:rgba(0,0,0,.25); border:1px solid var(--line-soft); border-radius:14px; padding:13px 15px; margin:16px 0 2px}
   .why b{color:var(--accent2); font-weight:750}
   .btn-start{background:var(--ink); color:#14120F; font-size:22px; padding:22px; margin-top:20px; border-radius:18px; box-shadow:0 14px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing:-.01em}
-  .btn-start:hover{box-shadow:0 18px 42px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5)}
+  .btn-start:hover{box-shadow:0 18px 42px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5); transform:translateY(-1px)}
+  .btn-start:active{transform:scale(.985)}
   .btn-start small{display:block; font-size:12.5px; font-weight:650; color:#7A7264; margin-top:5px; letter-spacing:.05em}
   .row{display:flex; gap:10px; margin-top:12px}
   .row .btn{flex:1}
@@ -107,6 +116,7 @@
       radial-gradient(600px 400px at 50% 115%, rgba(255,138,61,.08), rgba(255,138,61,0) 60%),
       #0A0908;
     display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center;
+    overscroll-behavior:contain;
   }
   #timerOverlay.show{display:flex; animation:fadeIn .35s var(--ease) both}
   @keyframes fadeIn{from{opacity:0} to{opacity:1}}
@@ -122,19 +132,21 @@
   .t-num{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(64px,17vw,92px); font-weight:900; letter-spacing:-.04em; font-variant-numeric:tabular-nums}
   .t-num.urgent{color:var(--accent2); animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
-  .t-round{font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:26px}
+  .t-round{font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:26px; white-space:pre-line; line-height:1.9}
   .t-controls{display:flex; gap:10px; margin-top:26px}
-  .t-btn{background:rgba(255,255,255,.05); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:14px 26px; font-size:15px; font-weight:750; cursor:pointer; font-family:inherit; transition:all .18s var(--ease)}
+  .t-btn{background:rgba(255,255,255,.05); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:14px 26px; min-height:48px; font-size:15px; font-weight:750; cursor:pointer; font-family:inherit; transition:background-color .18s var(--ease), transform .18s var(--ease)}
   .t-btn:hover{background:rgba(255,255,255,.1)}
   .t-btn:active{transform:scale(.97)}
+  .t-btn-finish{background:rgba(47,168,102,.16); border-color:rgba(60,191,124,.45); color:#B9EAD0}
+  .t-btn-finish:hover{background:rgba(47,168,102,.26)}
 
   /* ask */
   #askOverlay{position:fixed; inset:0; z-index:60; color:var(--ink);
     background:radial-gradient(800px 520px at 50% -140px, rgba(255,92,40,.15), rgba(255,92,40,0) 62%), #0C0B09;
-    display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center}
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center; overscroll-behavior:contain}
   #askOverlay.show{display:flex; animation:fadeIn .35s var(--ease) both}
-  .ask-q{font-size:clamp(30px,8.4vw,44px); font-weight:900; letter-spacing:-.025em; line-height:1.12; margin:0 0 12px; max-width:480px}
-  .ask-q .hl{background:linear-gradient(92deg,var(--accent) 10%,var(--accent2) 90%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .ask-q{font-size:clamp(30px,8.4vw,44px); font-weight:900; letter-spacing:-.025em; line-height:1.12; margin:0 0 12px; max-width:480px; text-wrap:balance}
+  .ask-q .period{color:var(--accent)}
   .ask-sub{font-size:14px; color:var(--muted); margin:0 0 32px; max-width:440px; line-height:1.6; word-break:break-word}
   .ask-btns{width:100%; max-width:430px; display:flex; flex-direction:column; gap:12px}
   .btn-done{background:linear-gradient(135deg,#3CBF7C,var(--green)); color:#fff; font-size:20px; padding:20px; box-shadow:0 12px 30px rgba(47,168,102,.3), inset 0 1px 0 rgba(255,255,255,.3)}
@@ -157,7 +169,7 @@
   .dc-kicker{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#FFB59D; font-weight:850}
   .dc-check{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#3CBF7C,var(--green));display:grid;place-items:center;font-size:19px;font-weight:900;box-shadow:0 8px 20px rgba(47,168,102,.4)}
   .dc-title{font-size:clamp(30px,7.6vw,38px); font-weight:900; letter-spacing:-.025em; margin:16px 0 14px; position:relative; z-index:1; line-height:1.12}
-  .dc-task{font-size:17px; line-height:1.55; color:#EDE6DA; position:relative; z-index:1; word-break:break-word; font-weight:550}
+  .dc-task{font-family:Georgia,"Times New Roman","Songti SC","STSong",serif; font-style:italic; font-size:19px; line-height:1.55; color:#EDE6DA; position:relative; z-index:1; word-break:break-word; font-weight:500}
   .dc-rule{height:1px; background:linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.04)); margin:24px 0 20px; position:relative; z-index:1}
   .dc-meta{display:flex; gap:26px; position:relative; z-index:1}
   .dc-meta div b{display:block; font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
@@ -173,21 +185,21 @@
   .toast{
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
     background:#F5F0E8; color:#14120F; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:650;
-    opacity:0; pointer-events:none; transition:all .25s var(--ease); z-index:99; max-width:90vw; text-align:center;
+    opacity:0; pointer-events:none; transition:opacity .25s var(--ease), transform .25s var(--ease); z-index:99; max-width:90vw; text-align:center;
     box-shadow:0 14px 34px rgba(0,0,0,.45);
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   footer{font-size:12px; color:#6E675B; text-align:center; padding:20px 20px 28px; line-height:1.7}
   .history{margin-top:26px}
   .history h3{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:800}
+  .history h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
   .h-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line-soft); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim)}
   .h-item .ht{word-break:break-word}
   .h-item .hm{color:var(--muted); white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums}
 
   @media (max-width:480px){
-    .wrap{padding:16px 16px 36px}
-    .kicker{margin-top:18px}
-    h1{margin:10px 0 12px}
+    .wrap{padding:16px 16px calc(36px + env(safe-area-inset-bottom))}
+    .display{margin:20px 0 12px}
     .sub{font-size:15px}
     .sub-zh{margin-bottom:20px}
     .card{padding:18px}
@@ -203,23 +215,23 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#taskInput">Skip to the input</a>
 <div class="wrap">
   <header>
-    <div class="logo"><span class="dot">1</span> One Thing</div>
+    <div class="logo" translate="no"><span class="dot">1</span> One Thing</div>
     <div class="stats"><b id="statTotal">0</b> done<br><span id="statToday">0 today</span></div>
   </header>
   <div class="rail" id="rail"><span class="on"></span><span></span><span></span></div>
 
   <!-- STEP 1 -->
   <main id="step1" class="active">
-    <p class="kicker">60-second starter</p>
-    <h1>Stop planning<br>everything.<br><span class="hl">Start the one thing.</span></h1>
-    <p class="sub">You know what to do. You just haven't started. Type the thing you keep avoiding — we shrink it to a first step you can finish in 60 seconds.</p>
-    <p class="sub-zh">你不是不知道该做什么，你是迟迟不开始。把拖着的那件事打进来，只做 60 秒。</p>
+    <h1 class="display enter">Stop <span class="strike">planning everything</span>.<br>Start the one thing<span class="period">.</span></h1>
+    <p class="sub enter enter-2">You know what to do, you just haven't started. Type the thing you keep avoiding, and we shrink it to a first step you can finish in 60 seconds.</p>
+    <p class="sub-zh enter enter-2">你不是不知道该做什么，你是迟迟不开始。把拖着的那件事打进来，只做 60 秒。</p>
 
-    <div class="card">
+    <div class="card enter enter-3">
       <label class="step-label" for="taskInput"><span class="n">1</span> The thing you keep avoiding</label>
-      <textarea id="taskInput" rows="2" maxlength="140" placeholder="e.g. Write the report I've been putting off…" autocomplete="off"></textarea>
+      <textarea id="taskInput" name="task" rows="2" maxlength="140" placeholder="e.g. Write the report I've been putting off…" autocomplete="off"></textarea>
       <div class="meta-row">
         <span class="hint" id="lenHint"></span>
         <span class="hint" id="charCount">0/140</span>
@@ -234,20 +246,19 @@
         <button class="chip" type="button">开始记账存钱</button>
         <button class="chip" type="button">预约看牙</button>
       </div>
-      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds →</button>
+      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds</button>
       <p class="fineprint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
     </div>
 
     <div class="history" id="historyBox" style="display:none">
-      <h3>Recently done · 最近完成</h3>
+      <h3>Recently done <span>最近完成</span></h3>
       <div id="historyList"></div>
     </div>
   </main>
 
   <!-- STEP 2 -->
   <main id="step2">
-    <p class="kicker">Step 2 · Do only this</p>
-    <h1>Your first<br><span class="hl">60 seconds.</span></h1>
+    <h2 class="display">Your first<br>60 seconds<span class="period">.</span></h2>
     <p class="sub">Not the whole task. Just this one tiny step.</p>
     <p class="sub-zh">不用做完整件事，只做这一步。</p>
     <div class="card">
@@ -258,22 +269,21 @@
       <div class="why" id="whyBox"></div>
       <button class="btn btn-start" id="startBtn">Start 60 seconds<small>开始 60 秒 · 只做这一步</small></button>
       <div class="row">
-        <button class="btn btn-outline" id="anotherStepBtn" type="button">↻ Another first step</button>
-        <button class="btn btn-outline" id="backBtn" type="button">← Change my thing</button>
+        <button class="btn btn-outline" id="anotherStepBtn" type="button">Another first step</button>
+        <button class="btn btn-outline" id="backBtn" type="button">Change my thing</button>
       </div>
     </div>
   </main>
 
   <!-- DONE -->
   <main id="doneSection">
-    <p class="kicker">Step 3 · Done</p>
-    <h1>You started.<br><span class="hl">That's the hard part.</span></h1>
+    <h2 class="display">Starting was<br>the hard part<span class="period">.</span></h2>
     <p class="sub">Screenshot this card and post it where people can see it. Starting is contagious.</p>
     <p class="sub-zh">截图这张卡，发到评论区报个数。开始，是会传染的。</p>
     <div class="done-card" id="doneCard">
       <div class="dc-top">
-        <div class="dc-kicker">One Thing · Done</div>
-        <div class="dc-check">✓</div>
+        <div class="dc-kicker" translate="no">One Thing</div>
+        <div class="dc-check" aria-hidden="true">✓</div>
       </div>
       <div class="dc-title">I did the one thing.</div>
       <div class="dc-task" id="dcTask"></div>
@@ -285,14 +295,14 @@
       </div>
       <div class="dc-foot">
         <div class="dc-brand"><b>Stop planning everything.</b><br>Start the one thing in 60 seconds.</div>
-        <div class="dc-url">hihhuhnu.github.io/one-thing</div>
+        <div class="dc-url" translate="no">hihhuhnu.github.io/one-thing</div>
       </div>
     </div>
     <p class="cheer" id="cheerLine"></p>
     <p class="share-tip">📸 Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
     <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
     <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
-    <button class="btn btn-ghost" id="againBtn">Do another one thing →</button>
+    <button class="btn btn-ghost" id="againBtn">Do another one thing</button>
   </main>
 </div>
 
@@ -316,13 +326,14 @@
   <p class="t-round" id="tRound">Minute 1</p>
   <div class="t-controls">
     <button class="t-btn" id="pauseBtn">Pause</button>
+    <button class="t-btn t-btn-finish" id="finishEarlyBtn">I'm done</button>
     <button class="t-btn" id="giveUpBtn">Stop</button>
   </div>
 </div>
 
 <!-- ASK -->
 <div id="askOverlay" role="dialog" aria-label="Time is up">
-  <p class="ask-q">Time's up.<br>Done — or <span class="hl">one more minute?</span></p>
+  <p class="ask-q">Time's up.<br>Done — or one more minute<span class="period">?</span></p>
   <p class="ask-sub" id="askSub">做完了，还是再来一分钟？</p>
   <div class="ask-btns">
     <button class="btn btn-done" id="doneBtn">✓ Done · 做完了</button>
@@ -331,8 +342,8 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-<footer>One Thing — built in one week for Merry Shipmas.<br>只做一件事 · 60 秒开始</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer>One Thing, built in one week for Merry Shipmas.<br>只做一件事，60 秒开始</footer>
 
 <script>
 (function(){
@@ -601,7 +612,7 @@
     $("pauseBtn").textContent = "Pause";
     $("tTask").textContent = state.task;
     $("tStep").textContent = state.step[0];
-    $("tRound").textContent = "Minute " + state.round + " · 第 " + state.round + " 分钟";
+    $("tRound").textContent = "Minute " + state.round + "\n第 " + state.round + " 分钟";
     $("timerOverlay").classList.remove("paused");
     $("timerOverlay").classList.add("show");
     $("askOverlay").classList.remove("show");
@@ -665,21 +676,29 @@
     $("askOverlay").classList.remove("show");
     toast("No pressure. Start again when ready.");
   });
+  $("finishEarlyBtn").addEventListener("click", function(){
+    clearInterval(state.timerId);
+    $("timerOverlay").classList.remove("show");
+    completeOneThing();
+  });
   $("doneBtn").addEventListener("click", function(){
     $("askOverlay").classList.remove("show");
+    completeOneThing();
+  });
+  function completeOneThing(){
     var data = saveCompletion();
     state.total = data.total;
     var d = new Date();
     $("dcTask").textContent = "“" + state.task + "”";
     $("dcMinutes").textContent = state.round;
     $("dcTotal").textContent = data.total;
-    $("dcDate").textContent = (d.getMonth()+1) + "/" + d.getDate();
+    $("dcDate").textContent = new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d);
     var cheer = CHEERS[(data.total - 1) % CHEERS.length];
     $("cheerLine").innerHTML = escapeHtml(cheer[0]) + '<br><span class="zh">' + escapeHtml(cheer[1]) + '</span>';
     showSection("doneSection", 2);
     window.scrollTo(0,0);
     loadStats();
-  });
+  }
   $("againBtn").addEventListener("click", function(){
     input.value = ""; refreshInputState();
     showSection("step1", 0);
@@ -725,7 +744,7 @@
     x.fillText("1", W+30, 430); x.textAlign = "left";
     // kicker + check badge
     x.fillStyle = "#FFB59D"; x.font = "800 34px sans-serif";
-    x.fillText("O N E  T H I N G  ·  D O N E", 80, 150);
+    x.fillText("O N E  T H I N G", 80, 150);
     var chk = x.createLinearGradient(W-190, 60, W-90, 170);
     chk.addColorStop(0, "#3CBF7C"); chk.addColorStop(1, "#2FA866");
     x.fillStyle = chk; x.beginPath(); x.arc(W-140, 118, 52, 0, Math.PI*2); x.fill();
@@ -737,7 +756,7 @@
     // task
     var taskText = "“" + state.task + "”";
     var tSize = taskText.length > 90 ? 36 : (taskText.length > 50 ? 42 : 48);
-    x.font = "500 " + tSize + "px sans-serif"; x.fillStyle = "#EDE6DA";
+    x.font = "italic 500 " + tSize + "px Georgia, 'Songti SC', serif"; x.fillStyle = "#EDE6DA";
     wrapText(x, taskText, 80, 530, W-160, Math.round(tSize*1.4));
     // rule
     var rule = x.createLinearGradient(80, 0, W-80, 0);
@@ -748,7 +767,7 @@
     x.fillStyle = "#FFFFFF"; x.font = "900 88px sans-serif";
     x.fillText(String(state.round), 80, 1050);
     x.fillText(String(state.total), 430, 1050);
-    x.fillText((d.getMonth()+1)+"/"+d.getDate(), 780, 1050);
+    x.fillText(new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d), 780, 1050);
     x.font = "700 26px sans-serif"; x.fillStyle = "#A79E8F";
     x.fillText("× 60 SECONDS", 80, 1096); x.fillText("TOTAL DONE", 430, 1096); x.fillText("DATE", 780, 1096);
     // footer
