@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v4-feedback-fix-1213: saved-state clarity after @chris-3 feedback -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -181,6 +182,18 @@
   .cheer{font-size:15px; color:var(--ink-dim); line-height:1.65; margin:18px 2px 0}
   .cheer .zh{color:var(--muted); font-size:13px}
   .share-tip{font-size:13.5px; color:var(--muted); line-height:1.65; margin:10px 2px 0}
+  .saved-line{display:flex; align-items:center; gap:10px; margin:16px 2px 0; padding:12px 15px; border:1px solid rgba(60,191,124,.32); border-radius:14px; background:rgba(47,168,102,.09); font-size:13.5px; line-height:1.5; color:#CFEFDD}
+  .saved-line .tick{flex:none; width:22px; height:22px; border-radius:50%; background:linear-gradient(140deg,#3CBF7C,var(--green)); display:grid; place-items:center; font-size:12.5px; font-weight:900; color:#fff}
+  .saved-line .zh{color:#9FD8B8; font-size:12.5px}
+  .saved-line.warn{border-color:rgba(255,138,61,.4); background:rgba(255,92,40,.08); color:#FFD9C4}
+  .saved-line.warn .tick{background:linear-gradient(140deg,var(--accent2),var(--accent-d))}
+  .saved-line.warn .zh{color:#F0B48F}
+  .save-hint{font-size:12.5px; color:var(--muted); line-height:1.55; margin:14px 2px 0; text-align:center}
+  .save-hint .zh{color:#7E7769}
+  .done-history{margin-top:22px}
+  .done-history h3{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:800}
+  .done-history h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
+  .h-item .just{color:#8FE3B4; font-weight:750}
 
   .toast{
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
@@ -267,6 +280,7 @@
       <p class="first-step" id="firstStep"></p>
       <p class="first-step-zh" id="firstStepZh"></p>
       <div class="why" id="whyBox"></div>
+      <p class="save-hint">Finish this minute and it lands in your done list on this device.<br><span class="zh">做完这一分钟，就会记进这台设备的完成列表。</span></p>
       <button class="btn btn-start" id="startBtn">Start 60 seconds<small>开始 60 秒 · 只做这一步</small></button>
       <div class="row">
         <button class="btn btn-outline" id="anotherStepBtn" type="button">Another first step</button>
@@ -298,7 +312,12 @@
         <div class="dc-url" translate="no">hihhuhnu.github.io/one-thing</div>
       </div>
     </div>
+    <p class="saved-line" id="savedLine" role="status"><span class="tick" aria-hidden="true">✓</span><span id="savedLineText">Saved on this device — it's in your done list below.<br><span class="zh">已保存在这台设备上，就在下面的完成列表里。</span></span></p>
     <p class="cheer" id="cheerLine"></p>
+    <div class="done-history" id="doneHistoryBox" style="display:none">
+      <h3>Your done list <span>你的完成列表</span></h3>
+      <div id="doneHistoryList"></div>
+    </div>
     <p class="share-tip">📸 Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
     <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
     <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
@@ -508,6 +527,7 @@
   }
   var memData = null; // fallback when localStorage is unavailable (private mode etc.)
   function saveCompletion(){
+    state.persisted = false;
     try{
       var raw = localStorage.getItem("onething_v1");
       var data = raw ? JSON.parse(raw) : (memData || { total:0, items:[] });
@@ -516,7 +536,7 @@
       data.items.unshift({ task: state.task, minutes: state.round, at: Date.now() });
       data.items = data.items.slice(0, 30);
       memData = data;
-      try{ localStorage.setItem("onething_v1", JSON.stringify(data)); }catch(e2){}
+      try{ localStorage.setItem("onething_v1", JSON.stringify(data)); state.persisted = true; }catch(e2){}
       return data;
     }catch(e){
       memData = memData || { total: state.total, items:[] };
@@ -524,6 +544,18 @@
       memData.items.unshift({ task: state.task, minutes: state.round, at: Date.now() });
       return memData;
     }
+  }
+  function renderDoneHistory(items){
+    if (!items.length){ $("doneHistoryBox").style.display="none"; return; }
+    $("doneHistoryBox").style.display="block";
+    var html = "";
+    items.slice(0,5).forEach(function(x, idx){
+      var d = new Date(x.at);
+      var ds = (d.getMonth()+1) + "/" + d.getDate();
+      var tag = idx === 0 ? ' <span class="just">Just now · 刚刚</span>' : "";
+      html += '<div class="h-item"><span class="ht">✓ ' + escapeHtml(x.task) + tag + '</span><span class="hm">' + x.minutes + ' min · ' + ds + '</span></div>';
+    });
+    $("doneHistoryList").innerHTML = html;
   }
   function renderHistory(items){
     if (!items.length){ $("historyBox").style.display="none"; return; }
@@ -695,6 +727,14 @@
     $("dcDate").textContent = new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d);
     var cheer = CHEERS[(data.total - 1) % CHEERS.length];
     $("cheerLine").innerHTML = escapeHtml(cheer[0]) + '<br><span class="zh">' + escapeHtml(cheer[1]) + '</span>';
+    if (state.persisted){
+      $("savedLine").classList.remove("warn");
+      $("savedLineText").innerHTML = "Saved on this device — it's in your done list below, and it'll still be here when you come back.<br><span class=\"zh\">已保存在这台设备上，就在下面的完成列表里，下次打开还在。</span>";
+    } else {
+      $("savedLine").classList.add("warn");
+      $("savedLineText").innerHTML = "Kept for this visit only — this browser blocked storage, so save the card image to keep it.<br><span class=\"zh\">这次先记下了，但浏览器拦了保存，存一张完成卡图更保险。</span>";
+    }
+    renderDoneHistory(data.items || []);
     showSection("doneSection", 2);
     window.scrollTo(0,0);
     loadStats();
