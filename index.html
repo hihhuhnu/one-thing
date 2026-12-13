@@ -10,175 +10,256 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23FF5C28'/><text x='50' y='67' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900'>1</text></svg>">
 <style>
   :root{
-    --bg:#0C0B09; --bg2:#14120F;
-    --ink:#F5F0E8; --ink-dim:#CFC7B8; --muted:#9C9484;
+    --bg:#0B0A08; --bg2:#161310;
+    --ink:#F7F2E9; --ink-dim:#D8D0BF; --muted:#A39A87;
     --accent:#FF5C28; --accent2:#FF8A3D; --accent-d:#E04A1B;
-    --green:#2FA866;
-    --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
-    --line:rgba(255,255,255,.09); --line-soft:rgba(255,255,255,.055);
-    --radius:22px;
-    --shadow:0 24px 60px rgba(0,0,0,.5), 0 4px 16px rgba(0,0,0,.35);
+    --green:#2FA866; --green-l:#3CBF7C;
+    --card:rgba(255,255,255,.032); --card2:rgba(255,255,255,.065);
+    --line:rgba(255,255,255,.1); --line-soft:rgba(255,255,255,.055);
+    --radius:24px;
+    --shadow:0 30px 70px rgba(0,0,0,.55), 0 6px 20px rgba(0,0,0,.4);
     --ease:cubic-bezier(.22,.9,.28,1);
+    --ease-out:cubic-bezier(.16,1,.3,1);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html{color-scheme:dark}
   html,body{margin:0;padding:0}
   body{touch-action:manipulation}
+  ::selection{background:rgba(255,92,40,.4); color:#fff}
   .skip{position:absolute; left:16px; top:-60px; z-index:200; background:var(--ink); color:#14120F; font-weight:750; font-size:14px; padding:10px 16px; border-radius:10px; text-decoration:none; transition:top .2s var(--ease)}
   .skip:focus-visible{top:14px}
   .btn:focus-visible,.chip:focus-visible,.t-btn:focus-visible{outline:2px solid var(--accent2); outline-offset:3px}
   body{
-    background:
-      radial-gradient(1100px 520px at 50% -180px, rgba(255,92,40,.16), rgba(255,92,40,0) 62%),
-      radial-gradient(700px 420px at 88% 108%, rgba(255,138,61,.07), rgba(255,138,61,0) 60%),
-      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 340px);
     background-color:var(--bg);
     color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     min-height:100dvh; display:flex; flex-direction:column; align-items:center;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    font-feature-settings:"ss01" 1,"cv11" 1;
+    overflow-x:hidden;
   }
-  .wrap{width:100%; max-width:600px; padding:22px 20px calc(44px + env(safe-area-inset-bottom)); flex:1; display:flex; flex-direction:column}
+  /* atmosphere: drifting warm glow + fine grid + grain */
+  .atmo{position:fixed; inset:-20% -10%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(900px 560px at 50% 6%, rgba(255,92,40,.17), rgba(255,92,40,0) 62%),
+      radial-gradient(640px 460px at 92% 88%, rgba(255,138,61,.08), rgba(255,138,61,0) 60%),
+      radial-gradient(520px 380px at 4% 70%, rgba(255,92,40,.05), rgba(255,92,40,0) 60%),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 420px);
+    animation:atmoDrift 26s ease-in-out infinite alternate;
+  }
+  @keyframes atmoDrift{from{transform:translate3d(-1.5%,0,0) scale(1)} to{transform:translate3d(1.5%,1.2%,0) scale(1.04)}}
+  .gridlay{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+    background-image:
+      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 30%, transparent 78%);
+            mask-image:radial-gradient(ellipse 90% 62% at 50% 0%, #000 30%, transparent 78%);
+  }
+  .grain{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative; z-index:2; width:100%; max-width:620px; padding:22px 20px calc(44px + env(safe-area-inset-bottom)); flex:1; display:flex; flex-direction:column}
 
   /* header */
-  header{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+  header{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px}
   .logo{display:flex; align-items:center; gap:11px; font-weight:850; letter-spacing:-.02em; font-size:17px}
-  .logo .dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,var(--accent2),var(--accent) 55%,var(--accent-d));color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:0 6px 18px rgba(255,92,40,.4), inset 0 1px 0 rgba(255,255,255,.35)}
-  .stats{text-align:right; font-size:11.5px; color:var(--muted); line-height:1.45; letter-spacing:.02em}
+  .logo .dot{position:relative; width:36px;height:36px;border-radius:50%;background:linear-gradient(140deg,var(--accent2),var(--accent) 55%,var(--accent-d));border:1px solid rgba(255,181,157,.35);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:0 4px 14px rgba(255,101,56,.16), inset 0 1px 0 rgba(255,255,255,.35)}
+  .stats{text-align:right; font-size:11.5px; color:var(--muted); line-height:1.45; letter-spacing:.02em; background:rgba(255,255,255,.035); border:1px solid var(--line-soft); border-radius:14px; padding:7px 13px; backdrop-filter:blur(6px)}
   .stats b{color:var(--ink); font-size:16px; font-variant-numeric:tabular-nums}
+  .stats .stats-you{display:block; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:#8d8471; font-weight:800; margin-bottom:2px}
 
-  /* progress rail */
-  .rail{display:flex; gap:6px; margin:14px 0 4px}
-  .rail span{height:3px; flex:1; border-radius:99px; background:rgba(255,255,255,.1); transition:background .4s var(--ease)}
-  .rail span.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  /* progress rail with semantic labels */
+  .rail{display:flex; gap:10px; margin:14px 0 6px}
+  .rail-seg{flex:1}
+  .rail-seg .bar{display:block; height:3px; border-radius:99px; background:rgba(255,255,255,.09); transition:background .5s var(--ease), box-shadow .5s var(--ease)}
+  .rail-seg .rlab{display:block; margin-top:8px; font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#6E675B; transition:color .4s var(--ease); white-space:nowrap}
+  .rail-seg .rlab b{color:#8d8471; font-variant-numeric:tabular-nums}
+  .rail-seg.on .bar{background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 12px rgba(255,92,40,.45)}
+  .rail-seg.on .rlab{color:var(--ink-dim)}
+  .rail-seg.on .rlab b{color:var(--accent2)}
 
   /* hero */
-  .display{font-size:clamp(36px,9.5vw,56px); line-height:1.04; letter-spacing:-.035em; margin:30px 0 14px; font-weight:900; text-wrap:balance}
-  .display .strike{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--accent); text-decoration-thickness:.065em; text-underline-offset:.1em}
+  .hero-zone{position:relative}
+  .ghost60{position:absolute; right:-14px; top:-38px; z-index:0; font-size:clamp(190px,44vw,320px); font-weight:900; line-height:.8; letter-spacing:-.06em; color:transparent; -webkit-text-stroke:1.5px rgba(255,138,61,.04); pointer-events:none; user-select:none; animation:ghostFloat 9s ease-in-out infinite}
+  @media (max-width:1023px){ .ghost60{display:none} }
+  @keyframes ghostFloat{0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)}}
+  .display{position:relative; z-index:1; font-size:clamp(40px,10vw,68px); line-height:1.02; letter-spacing:-.038em; margin:34px 0 16px; font-weight:900; text-wrap:balance}
+  .display .strike{position:relative; color:#8d8471; white-space:nowrap}
+  .display .strike::after{content:""; position:absolute; left:-2%; top:56%; width:104%; height:.11em; border-radius:99px; background:linear-gradient(90deg, rgba(255,92,40,0), var(--accent) 7%, var(--accent) 93%, rgba(255,92,40,0)); transform:scaleX(0); transform-origin:left center; animation:strikeIn .7s .55s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes strikeIn{to{transform:scaleX(1)}}
   .display .period{color:var(--accent)}
-  .enter{animation:rise .65s var(--ease) both}
-  .enter-2{animation-delay:.09s} .enter-3{animation-delay:.18s}
-  .sub{font-size:16px; color:var(--ink-dim); line-height:1.6; margin:0 0 5px; max-width:480px}
-  .sub-zh{font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 26px}
+  .hl{display:block; overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em}
+  .hl>span{display:block; animation:lineUp .8s var(--ease-out) both}
+  .hl:nth-child(2)>span{animation-delay:.14s}
+  @keyframes lineUp{from{transform:translateY(112%)} to{transform:translateY(0)}}
+  .enter{animation:rise .7s var(--ease-out) both}
+  .enter-2{animation-delay:.22s} .enter-3{animation-delay:.34s}
+  .sub{position:relative; z-index:1; font-size:16.5px; color:var(--ink-dim); line-height:1.62; margin:0 0 6px; max-width:500px}
+  .sub-zh{position:relative; z-index:1; font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 20px}
 
   /* sections + transitions */
   main{display:none}
-  main.active{display:block; animation:rise .45s var(--ease) both}
-  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  main.active{display:block; animation:rise .5s var(--ease-out) both}
+  @keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
 
-  .card{background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow)}
+  .card{position:relative; background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid #342F29; border-radius:var(--radius); padding:24px; box-shadow:0 20px 55px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.035); backdrop-filter:blur(8px)}
   label.step-label{display:flex; align-items:center; gap:9px; font-size:11.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:14px}
-  label.step-label .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#14120F;display:grid;place-items:center;font-size:12px;letter-spacing:0;font-weight:900}
+  label.step-label .n{width:23px;height:23px;border-radius:50%;background:linear-gradient(140deg,var(--accent2),var(--accent-d));color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:0;font-weight:900; box-shadow:0 2px 6px rgba(255,92,40,.16)}
   textarea{
-    width:100%; border:1.5px solid var(--line); border-radius:16px; padding:15px 16px;
-    font-size:18px; line-height:1.45; font-family:inherit; resize:none; background:rgba(0,0,0,.28); color:var(--ink); outline:none;
-    transition:border-color .2s, box-shadow .2s, background .2s;
+    width:100%; border:1.5px solid var(--line); border-radius:16px; padding:16px 17px;
+    font-size:18px; line-height:1.45; font-family:inherit; resize:none; background:rgba(0,0,0,.32); color:var(--ink); outline:none;
+    transition:border-color .2s, box-shadow .25s, background .2s;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.35);
   }
-  textarea:focus{border-color:var(--accent); background:rgba(0,0,0,.4); box-shadow:0 0 0 4px rgba(255,92,40,.16)}
-  textarea::placeholder{color:#5E574B}
+  textarea:focus{border-color:var(--accent); background:rgba(0,0,0,.42); box-shadow:0 0 0 4px rgba(255,92,40,.16), 0 0 24px rgba(255,92,40,.12), inset 0 2px 10px rgba(0,0,0,.35)}
+  textarea::placeholder{color:#746C60}
+  .form-guide{font-size:12.5px; color:var(--muted); line-height:1.55; margin:8px 2px 0}
+  .form-guide .zh{display:block; font-size:11.5px; color:#7E7769}
   .meta-row{display:flex;justify-content:space-between;align-items:center;margin-top:7px;min-height:16px}
   .hint{font-size:12.5px; color:var(--muted); line-height:1.5}
   #charCount{font-variant-numeric:tabular-nums}
   .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px}
-  .chip{border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:999px; padding:11px 16px; min-height:44px; font-size:13px; cursor:pointer; color:var(--ink-dim); font-family:inherit; transition:border-color .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease)}
-  .chip:hover{border-color:rgba(255,92,40,.55); color:var(--ink); transform:translateY(-1px); background:rgba(255,92,40,.08)}
-  .chip:active{transform:scale(.97)}
-  .btn{display:block; width:100%; border:none; cursor:pointer; border-radius:16px; font-family:inherit; font-weight:800; text-align:center; transition:transform .15s var(--ease), box-shadow .2s, background .2s, opacity .2s}
+  .chip{border:1px solid var(--line); background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025)); border-radius:999px; padding:11px 16px; min-height:44px; font-size:13px; cursor:pointer; color:var(--ink-dim); font-family:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,.06); transition:border-color .18s var(--ease), background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease)}
+  .chip:hover{border-color:rgba(255,92,40,.6); color:var(--ink); transform:translateY(-1.5px); background:rgba(255,92,40,.09); box-shadow:0 6px 16px rgba(255,92,40,.14)}
+  .chip:active{transform:scale(.96)}
+  .btn{display:block; width:100%; border:none; cursor:pointer; border-radius:16px; font-family:inherit; font-weight:800; text-align:center; transition:transform .15s var(--ease), box-shadow .25s, background .2s, opacity .2s}
   .btn:active{transform:scale(.985)}
-  .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent) 55%,var(--accent-d)); color:#fff; font-size:18.5px; padding:18px; margin-top:18px; box-shadow:0 12px 30px rgba(255,92,40,.32), inset 0 1px 0 rgba(255,255,255,.3); letter-spacing:-.01em}
-  .btn-primary:hover{box-shadow:0 16px 38px rgba(255,92,40,.42), inset 0 1px 0 rgba(255,255,255,.3); transform:translateY(-1px)}
-  .btn-primary:active{transform:scale(.985)}
-  .btn-primary:disabled{background:rgba(255,255,255,.09); color:#6E675B; box-shadow:none; cursor:default}
+  .btn-primary{position:relative; overflow:hidden; background:linear-gradient(180deg,#FF8A5C 0%, var(--accent) 48%, var(--accent-d) 100%); border:1px solid rgba(255,255,255,.16); color:#fff; font-size:18.5px; padding:18px; margin-top:18px; box-shadow:0 14px 34px rgba(255,92,40,.36), 0 2px 8px rgba(255,92,40,.25), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.16); letter-spacing:-.01em}
+  .btn-primary::after{content:""; position:absolute; top:0; bottom:0; width:45%; left:-60%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform:skewX(-18deg); transition:left .55s var(--ease)}
+  .btn-primary:hover{box-shadow:0 18px 44px rgba(255,92,40,.48), 0 2px 8px rgba(255,92,40,.3), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.16); transform:translateY(-2px)}
+  .btn-primary:hover::after{left:120%}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-primary:disabled{background:linear-gradient(180deg, rgba(255,138,92,.32), rgba(224,74,27,.26)); border:1px solid rgba(255,255,255,.14); color:#B4AA99; box-shadow:inset 0 1px 0 rgba(255,255,255,.1); cursor:default}
+  .btn-primary:disabled::after{display:none}
+  .demo-link{display:block; width:100%; margin-top:14px; background:transparent; border:1px dashed rgba(255,255,255,.16); border-radius:14px; padding:12px; font-family:inherit; font-size:13.5px; font-weight:650; color:var(--muted); cursor:pointer; transition:border-color .2s var(--ease), color .2s var(--ease), background-color .2s var(--ease)}
+  .demo-link:hover{border-color:rgba(255,138,61,.55); color:var(--ink-dim); background:rgba(255,92,40,.06)}
+  .demo-link:active{transform:scale(.98)}
+  .demo-tag{display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; border:1px solid rgba(255,181,157,.45); background:rgba(255,92,40,.12); color:#FFC9B3; font-size:11px; font-weight:850; letter-spacing:.18em; text-transform:uppercase}
+  .chips-more{display:none; flex-wrap:wrap; gap:8px}
+  .chips-more.open{display:contents}
+  .chip-more-btn{border:1px dashed rgba(255,255,255,.18); background:transparent; border-radius:999px; padding:11px 16px; min-height:44px; font-size:13px; cursor:pointer; color:var(--muted); font-family:inherit; transition:border-color .18s var(--ease), color .18s var(--ease)}
+  .chip-more-btn:hover{border-color:rgba(255,92,40,.55); color:var(--ink-dim)}
+  .chip:active{border-color:var(--accent); background:rgba(255,92,40,.14); color:var(--ink)}
   .btn-ghost{background:transparent; color:var(--muted); font-size:14px; padding:12px; font-weight:600}
   .btn-ghost:hover{color:var(--ink-dim)}
   .fineprint{font-size:12.5px; color:var(--muted); text-align:center; margin-top:14px; line-height:1.6}
 
   /* step 2 */
-  .your-task{font-size:13px; color:var(--muted); margin:0 0 8px; word-break:break-word; line-height:1.55}
+  .your-task{font-size:13px; color:var(--muted); margin:0 0 10px; word-break:break-word; line-height:1.55}
   .your-task b{color:var(--ink-dim); font-weight:650}
-  .first-step{font-size:clamp(23px,6.2vw,30px); font-weight:900; line-height:1.28; letter-spacing:-.015em; margin:2px 0 8px}
+  .first-step{font-size:clamp(25px,6.6vw,33px); font-weight:900; line-height:1.26; letter-spacing:-.018em; margin:2px 0 10px}
   .first-step-zh{font-size:15px; color:var(--ink-dim); line-height:1.6; margin:0 0 4px}
-  .why{font-size:13px; color:var(--muted); line-height:1.6; background:rgba(0,0,0,.25); border:1px solid var(--line-soft); border-radius:14px; padding:13px 15px; margin:16px 0 2px}
+  .why{font-size:13px; color:var(--muted); line-height:1.62; background:rgba(0,0,0,.28); border:1px solid var(--line-soft); border-left:3px solid var(--accent); border-radius:14px; padding:13px 15px; margin:16px 0 2px}
   .why b{color:var(--accent2); font-weight:750}
-  .btn-start{background:var(--ink); color:#14120F; font-size:22px; padding:22px; margin-top:20px; border-radius:18px; box-shadow:0 14px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing:-.01em}
-  .btn-start:hover{box-shadow:0 18px 42px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5); transform:translateY(-1px)}
+  .btn-start{position:relative; overflow:hidden; background:linear-gradient(180deg,#FFFDF8,#F2EBDD); color:#14120F; font-size:23px; padding:23px; margin-top:20px; border-radius:18px; box-shadow:0 16px 38px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.9); letter-spacing:-.01em}
+  .btn-start::after{content:""; position:absolute; top:0; bottom:0; width:45%; left:-60%; background:linear-gradient(100deg, transparent, rgba(255,92,40,.16), transparent); transform:skewX(-18deg); transition:left .55s var(--ease)}
+  .btn-start:hover{box-shadow:0 20px 46px rgba(0,0,0,.55), 0 0 32px rgba(255,138,61,.18), inset 0 1px 0 rgba(255,255,255,.9); transform:translateY(-1.5px)}
+  .btn-start:hover::after{left:120%}
   .btn-start:active{transform:scale(.985)}
   .btn-start small{display:block; font-size:12.5px; font-weight:650; color:#7A7264; margin-top:5px; letter-spacing:.05em}
   .row{display:flex; gap:10px; margin-top:12px}
   .row .btn{flex:1}
   .btn-outline{background:rgba(255,255,255,.04); border:1.5px solid var(--line); color:var(--ink); font-size:14px; padding:13px}
-  .btn-outline:hover{border-color:rgba(255,255,255,.22); background:rgba(255,255,255,.07)}
+  .btn-outline:hover{border-color:rgba(255,255,255,.24); background:rgba(255,255,255,.07); transform:translateY(-1px)}
 
   /* timer overlay */
   #timerOverlay{
+    --p:0;
     position:fixed; inset:0; z-index:50; color:var(--ink);
     background:
-      radial-gradient(800px 600px at 50% 42%, rgba(255,92,40,.13), rgba(255,92,40,0) 65%),
-      radial-gradient(600px 400px at 50% 115%, rgba(255,138,61,.08), rgba(255,138,61,0) 60%),
-      #0A0908;
+      radial-gradient(860px 640px at 50% 42%, rgba(255,92,40,.07), rgba(255,92,40,0) 65%),
+      radial-gradient(620px 420px at 50% 115%, rgba(255,138,61,.05), rgba(255,138,61,0) 60%),
+      #090807;
     display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center;
     overscroll-behavior:contain;
   }
   #timerOverlay.show{display:flex; animation:fadeIn .35s var(--ease) both}
   @keyframes fadeIn{from{opacity:0} to{opacity:1}}
   .t-task{font-size:12.5px; letter-spacing:.06em; color:var(--muted); max-width:440px; line-height:1.55; margin:0 0 10px; word-break:break-word; text-transform:uppercase}
-  .t-step{font-size:clamp(21px,5.6vw,27px); font-weight:850; line-height:1.35; letter-spacing:-.01em; max-width:480px; margin:0 0 30px}
-  .ring-wrap{position:relative; width:min(74vw,310px); height:min(74vw,310px)}
-  .ring-wrap::before{content:""; position:absolute; inset:12%; border-radius:50%; background:radial-gradient(circle, rgba(255,92,40,.22), rgba(255,92,40,0) 68%); animation:breathe 4s ease-in-out infinite}
-  #timerOverlay.paused .ring-wrap::before{animation-play-state:paused; opacity:.4}
-  @keyframes breathe{0%,100%{transform:scale(.94); opacity:.75} 50%{transform:scale(1.06); opacity:1}}
-  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg); position:relative}
-  .ring-bg{fill:none; stroke:rgba(255,255,255,.08); stroke-width:9}
-  .ring-fg{fill:none; stroke:url(#ringGrad); stroke-width:9; stroke-linecap:round; transition:stroke-dashoffset .25s linear; filter:drop-shadow(0 0 10px rgba(255,92,40,.45))}
-  .t-num{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(64px,17vw,92px); font-weight:900; letter-spacing:-.04em; font-variant-numeric:tabular-nums}
-  .t-num.urgent{color:var(--accent2); animation:pulse 1s ease-in-out infinite}
-  @keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
-  .t-round{font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:26px; white-space:pre-line; line-height:1.9}
-  .t-controls{display:flex; gap:10px; margin-top:26px}
-  .t-btn{background:rgba(255,255,255,.05); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:14px 26px; min-height:48px; font-size:15px; font-weight:750; cursor:pointer; font-family:inherit; transition:background-color .18s var(--ease), transform .18s var(--ease)}
-  .t-btn:hover{background:rgba(255,255,255,.1)}
+  .t-step{font-size:clamp(22px,5.8vw,29px); font-weight:850; line-height:1.35; letter-spacing:-.01em; max-width:500px; margin:0 0 34px}
+  .ring-wrap{position:relative; width:min(80vw,352px); height:min(80vw,352px)}
+  .ring-wrap::before{content:""; position:absolute; inset:6%; border-radius:50%; background:radial-gradient(circle, rgba(255,92,40,.1), rgba(255,92,40,0) 68%); opacity:calc(.4 + var(--p) * .3); transform:scale(calc(.94 + var(--p) * .14)); transition:opacity .4s linear, transform .4s linear; animation:ringBreathe 4s ease-in-out infinite}
+  @keyframes ringBreathe{0%,100%{filter:brightness(.95)} 50%{filter:brightness(1.06)}}
+  #timerOverlay.danger .ring-wrap::before{background:radial-gradient(circle, rgba(255,77,77,.14), rgba(255,77,77,0) 68%); animation-duration:1.6s}
+  #timerOverlay.danger .ring-fg{stroke:#FF4D4D; filter:drop-shadow(0 0 8px rgba(255,77,77,.3))}
+  #timerOverlay.danger .t-num{color:#FFE3E3; text-shadow:0 0 30px rgba(255,77,77,.25)}
+  .t-demo{margin:0 0 16px}
+  #timerOverlay.paused .ring-wrap::before{opacity:.25}
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg); position:relative; overflow:visible}
+  .ring-ticks{fill:none; stroke:rgba(255,255,255,.1); stroke-width:2.5; stroke-dasharray:2 48.8}
+  .ring-bg{fill:none; stroke:rgba(255,255,255,.07); stroke-width:5}
+  .ring-fg{fill:none; stroke:url(#ringGrad); stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .25s linear; filter:drop-shadow(0 0 6px rgba(255,92,40,.18))}
+  .t-num{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(72px,19vw,104px); font-weight:900; letter-spacing:-.045em; font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; min-width:2.2ch; text-shadow:0 0 26px rgba(255,92,40,.12)}
+  .t-num.pop{animation:numPop .2s cubic-bezier(.22,1,.36,1)}
+  @keyframes numPop{0%{transform:scale(.92)} 100%{transform:scale(1)}}
+  .t-round{font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:30px; white-space:pre-line; line-height:1.9}
+  .t-controls{display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; justify-content:center}
+  .t-btn{background:rgba(255,255,255,.05); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:14px 26px; min-height:48px; font-size:15px; font-weight:750; cursor:pointer; font-family:inherit; transition:background-color .18s var(--ease), transform .18s var(--ease), box-shadow .18s var(--ease)}
+  .t-btn:hover{background:rgba(255,255,255,.1); transform:translateY(-1px)}
   .t-btn:active{transform:scale(.97)}
-  .t-btn-finish{background:rgba(47,168,102,.16); border-color:rgba(60,191,124,.45); color:#B9EAD0}
-  .t-btn-finish:hover{background:rgba(47,168,102,.26)}
+  .t-btn-finish{background:linear-gradient(180deg,#FF8A5C 0%, var(--accent) 48%, var(--accent-d) 100%); border-color:rgba(255,255,255,.16); color:#fff; box-shadow:0 10px 26px rgba(255,92,40,.32), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.16)}
+  .t-btn-finish:hover{background:linear-gradient(180deg,#FF8A5C 0%, var(--accent) 48%, var(--accent-d) 100%); box-shadow:0 14px 32px rgba(255,92,40,.42), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.16)}
+  .t-btn-stop{background:transparent; border-color:transparent; color:var(--muted); font-size:13.5px; font-weight:600; padding:14px 14px}
+  .t-btn-stop:hover{background:transparent; color:var(--ink-dim); transform:none}
+  .t-btn-stop.armed{color:#FF9B9B; border-color:rgba(255,77,77,.4); background:rgba(255,77,77,.07)}
 
   /* ask */
   #askOverlay{position:fixed; inset:0; z-index:60; color:var(--ink);
-    background:radial-gradient(800px 520px at 50% -140px, rgba(255,92,40,.15), rgba(255,92,40,0) 62%), #0C0B09;
-    display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center; overscroll-behavior:contain}
+    background:radial-gradient(860px 560px at 50% -140px, rgba(255,92,40,.16), rgba(255,92,40,0) 62%), radial-gradient(600px 420px at 50% 112%, rgba(60,191,124,.07), rgba(60,191,124,0) 60%), #0B0A08;
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center; overscroll-behavior:contain; overflow:hidden}
   #askOverlay.show{display:flex; animation:fadeIn .35s var(--ease) both}
-  .ask-q{font-size:clamp(30px,8.4vw,44px); font-weight:900; letter-spacing:-.025em; line-height:1.12; margin:0 0 12px; max-width:480px; text-wrap:balance}
+  .ask-q{position:relative; z-index:2; font-size:clamp(32px,8.8vw,48px); font-weight:900; letter-spacing:-.028em; line-height:1.1; margin:0 0 12px; max-width:500px; text-wrap:balance}
   .ask-q .period{color:var(--accent)}
-  .ask-sub{font-size:14px; color:var(--muted); margin:0 0 32px; max-width:440px; line-height:1.6; word-break:break-word}
-  .ask-btns{width:100%; max-width:430px; display:flex; flex-direction:column; gap:12px}
-  .btn-done{background:linear-gradient(135deg,#3CBF7C,var(--green)); color:#fff; font-size:20px; padding:20px; box-shadow:0 12px 30px rgba(47,168,102,.3), inset 0 1px 0 rgba(255,255,255,.3)}
-  .btn-more{background:var(--ink); color:#14120F; font-size:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .ask-sub{position:relative; z-index:2; font-size:14px; color:var(--muted); margin:0 0 32px; max-width:440px; line-height:1.6; word-break:break-word}
+  .ask-btns{position:relative; z-index:2; width:100%; max-width:430px; display:flex; flex-direction:column; gap:12px}
+  .btn-done{background:linear-gradient(135deg,#3CBF7C,var(--green)); color:#fff; font-size:20px; padding:20px; box-shadow:0 14px 34px rgba(47,168,102,.34), inset 0 1px 0 rgba(255,255,255,.32)}
+  .btn-done:hover{transform:translateY(-1.5px); box-shadow:0 18px 42px rgba(47,168,102,.44), inset 0 1px 0 rgba(255,255,255,.32)}
+  .btn-more{background:linear-gradient(180deg,#FFFDF8,#F2EBDD); color:#14120F; font-size:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,.42)}
+  .btn-more:hover{transform:translateY(-1.5px)}
 
-  /* done */
-  .done-card{
-    position:relative; overflow:hidden; border-radius:26px; padding:30px 26px 26px; color:#fff;
-    background:
-      radial-gradient(420px 300px at 108% -12%, rgba(255,138,61,.85), rgba(255,92,40,.55) 42%, rgba(255,92,40,0) 72%),
-      radial-gradient(500px 380px at -18% 112%, rgba(255,92,40,.16), rgba(255,92,40,0) 60%),
-      linear-gradient(160deg,#1B1813 0%, #100E0B 58%, #0B0A08 100%);
-    border:1px solid rgba(255,255,255,.1);
-    box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
-    animation:cardIn .55s var(--ease) both;
+  /* celebration embers */
+  .embers{position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden}
+  .ember{position:absolute; left:50%; top:56%; width:7px; height:7px; border-radius:50%; opacity:0; animation:emberFly 1.7s var(--ease-out) forwards}
+  @keyframes emberFly{
+    0%{opacity:0; transform:translate(0,0) scale(1)}
+    12%{opacity:1}
+    100%{opacity:0; transform:translate(var(--dx), var(--dy)) scale(.25)}
   }
-  @keyframes cardIn{from{opacity:0; transform:translateY(18px) scale(.98)} to{opacity:1; transform:none}}
-  .done-card::after{content:"1"; position:absolute; right:-6px; top:-58px; font-size:230px; font-weight:900; line-height:1; color:rgba(255,255,255,.07); letter-spacing:-.05em; pointer-events:none}
+
+  /* done card — poster */
+  .done-card{
+    position:relative; overflow:hidden; border-radius:28px; padding:34px 28px 28px; color:#fff;
+    background:
+      radial-gradient(460px 320px at 108% -12%, rgba(255,138,61,.9), rgba(255,92,40,.55) 42%, rgba(255,92,40,0) 72%),
+      radial-gradient(520px 400px at -18% 112%, rgba(255,92,40,.17), rgba(255,92,40,0) 60%),
+      linear-gradient(160deg,#1D1A14 0%, #100E0B 58%, #0B0A08 100%);
+    border:1px solid rgba(255,255,255,.11);
+    box-shadow:0 34px 80px rgba(0,0,0,.6), 0 8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.09);
+    animation:cardIn .6s var(--ease-out) both;
+  }
+  @keyframes cardIn{from{opacity:0; transform:translateY(20px) scale(.975)} to{opacity:1; transform:none}}
+  .done-card::before{content:""; position:absolute; right:-90px; top:-90px; width:300px; height:300px; border-radius:50%; border:1.5px solid rgba(255,255,255,.1); box-shadow:0 0 0 26px rgba(255,255,255,.028), 0 0 0 54px rgba(255,255,255,.018); pointer-events:none}
+  .done-card::after{content:"1"; position:absolute; right:-4px; top:-66px; font-size:250px; font-weight:900; line-height:1; color:rgba(255,255,255,.06); letter-spacing:-.05em; pointer-events:none}
   .dc-top{display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1}
-  .dc-kicker{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#FFB59D; font-weight:850}
-  .dc-check{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#3CBF7C,var(--green));display:grid;place-items:center;font-size:19px;font-weight:900;box-shadow:0 8px 20px rgba(47,168,102,.4)}
-  .dc-title{font-size:clamp(30px,7.6vw,38px); font-weight:900; letter-spacing:-.025em; margin:16px 0 14px; position:relative; z-index:1; line-height:1.12}
-  .dc-task{font-family:Georgia,"Times New Roman","Songti SC","STSong",serif; font-style:italic; font-size:19px; line-height:1.55; color:#EDE6DA; position:relative; z-index:1; word-break:break-word; font-weight:500}
-  .dc-rule{height:1px; background:linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.04)); margin:24px 0 20px; position:relative; z-index:1}
-  .dc-meta{display:flex; gap:26px; position:relative; z-index:1}
-  .dc-meta div b{display:block; font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+  .dc-kicker{font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:#FFB59D; font-weight:850; display:flex; align-items:center; gap:9px}
+  .dc-kicker::before{content:""; width:26px; height:1.5px; background:linear-gradient(90deg,var(--accent2),transparent)}
+  .dc-check{width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,#3CBF7C,var(--green));display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(47,168,102,.45), inset 0 1px 0 rgba(255,255,255,.35)}
+  .dc-title{font-size:clamp(24px,5.6vw,30px); font-weight:850; letter-spacing:-.02em; margin:22px 0 10px; position:relative; z-index:1; line-height:1.12; color:#D8D0BF}
+  .dc-task{font-family:Georgia,"Times New Roman","Songti SC","STSong",serif; font-style:italic; font-size:clamp(26px,6.4vw,34px); line-height:1.4; color:#FFF8EC; position:relative; z-index:1; word-break:break-word; font-weight:600; text-align:center; padding:8px 4px 2px; text-shadow:0 2px 22px rgba(255,138,61,.16)}
+  .dc-task::before{content:""; display:block; width:44px; height:2px; margin:0 auto 16px; background:linear-gradient(90deg, transparent, var(--accent2), transparent)}
+  .dc-sheen{position:absolute; top:-20%; bottom:-20%; left:-40%; width:32%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent); transform:skewX(-20deg); pointer-events:none; z-index:2; animation:dcSheen .95s .35s cubic-bezier(.22,1,.36,1) both}
+  @keyframes dcSheen{to{left:125%}}
+  .dc-demo-tag{position:relative; z-index:1; margin-top:14px}
+  .dc-rule{height:1px; background:linear-gradient(90deg, rgba(255,255,255,.26), rgba(255,255,255,.04)); margin:26px 0 22px; position:relative; z-index:1}
+  .dc-meta{display:flex; gap:30px; position:relative; z-index:1}
+  .dc-meta div b{display:block; font-size:34px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.025em; line-height:1.05}
+  .dc-meta div:first-child b{color:var(--accent2)}
   .dc-meta div span{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#A79E8F; font-weight:700}
-  .dc-foot{margin-top:24px; position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; gap:14px}
+  .dc-foot{margin-top:26px; position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; gap:14px}
   .dc-brand{font-size:12.5px; color:#CFC7B8; line-height:1.55}
   .dc-brand b{color:#fff}
-  .dc-url{font-size:11.5px; color:#FFB59D; font-weight:750; letter-spacing:.02em; white-space:nowrap}
+  .dc-url{font-size:11.5px; color:#FFB59D; font-weight:750; letter-spacing:.02em; white-space:nowrap; border:1px solid rgba(255,181,157,.3); border-radius:999px; padding:5px 11px; background:rgba(255,92,40,.08)}
   .cheer{font-size:15px; color:var(--ink-dim); line-height:1.65; margin:18px 2px 0}
   .cheer .zh{color:var(--muted); font-size:13px}
   .share-tip{font-size:13.5px; color:var(--muted); line-height:1.65; margin:10px 2px 0}
@@ -195,15 +276,16 @@
   .done-history h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
   .h-item .just{color:#8FE3B4; font-weight:750}
 
-  .live-line{display:flex; align-items:center; gap:9px; margin:16px 2px 0; font-size:13.5px; color:var(--ink-dim); line-height:1.55}
-  .live-line .pulse{flex:none; width:8px; height:8px; border-radius:50%; background:#3CBF7C; box-shadow:0 0 0 0 rgba(60,191,124,.5); animation:livePulse 2.4s ease-out infinite}
+  .live-line{position:relative; z-index:1; align-items:center; gap:8px; margin:6px 0 20px; padding:0; font-size:13px; color:var(--muted); line-height:1.55; max-width:100%}
+  .live-line .pulse{flex:none; width:7px; height:7px; border-radius:50%; background:#3CBF7C; box-shadow:0 0 0 0 rgba(60,191,124,.5); animation:livePulse 2.4s ease-out infinite}
   @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(60,191,124,.45)} 70%{box-shadow:0 0 0 8px rgba(60,191,124,0)} 100%{box-shadow:0 0 0 0 rgba(60,191,124,0)}}
-  .live-line b{color:#8FE3B4; font-variant-numeric:tabular-nums; font-size:15px}
-  .live-line .zh{color:var(--muted); font-size:12.5px}
+  .live-line b{color:#FFB59D; font-variant-numeric:tabular-nums; font-size:13.5px; font-weight:800}
+  .live-line .zh{color:#7E7769; font-size:12px}
   .wall{margin-top:22px}
   .wall h3{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:800}
   .wall h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
-  .w-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line-soft); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim)}
+  .w-item{display:flex; justify-content:space-between; gap:12px; background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border:1px solid var(--line-soft); border-left:3px solid rgba(255,138,61,.55); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim); transition:transform .18s var(--ease), border-color .18s var(--ease)}
+  .w-item:hover{transform:translateX(2px); border-color:rgba(255,255,255,.14)}
   .w-item .wc{word-break:break-word}
   .w-item .wc .dot2{color:var(--accent2)}
   .w-item .wm{color:var(--muted); white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums}
@@ -215,25 +297,78 @@
     box-shadow:0 14px 34px rgba(0,0,0,.45);
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
-  footer{font-size:12px; color:#6E675B; text-align:center; padding:20px 20px 28px; line-height:1.7}
+  footer{position:relative; z-index:2; font-size:12px; color:#6E675B; text-align:center; padding:20px 20px 28px; line-height:1.7}
   .history{margin-top:26px}
   .history h3{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:800}
   .history h3 span{text-transform:none; letter-spacing:.04em; font-weight:650}
-  .h-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line-soft); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim)}
+  .h-item{display:flex; justify-content:space-between; gap:12px; background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border:1px solid var(--line-soft); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim); transition:transform .18s var(--ease), border-color .18s var(--ease)}
+  .h-item:hover{transform:translateX(2px); border-color:rgba(255,255,255,.14)}
   .h-item .ht{word-break:break-word}
   .h-item .hm{color:var(--muted); white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums}
 
+  /* shrink moment (step 2 before -> after) */
+  .shrink-stage{position:relative}
+  .before-box{transition:opacity .38s var(--ease), transform .38s var(--ease)}
+  .before-box .ba-lab{font-size:10.5px; font-weight:850; letter-spacing:.2em; text-transform:uppercase; color:#8d8471; margin:0 0 6px}
+  .before-box .ba-task{font-size:21px; font-weight:750; line-height:1.4; color:var(--ink-dim); margin:0; word-break:break-word}
+  .shrink-stage .after-box{opacity:0; transform:translateY(14px) scale(.985); max-height:0; overflow:hidden; transition:opacity .42s var(--ease-out), transform .42s var(--ease-out)}
+  .shrink-stage.shrunk .before-box{opacity:.55; transform:scale(.97); transform-origin:left top}
+  .shrink-stage.shrunk .before-box .ba-task{font-size:13px; font-weight:650}
+  .shrink-stage.shrunk .after-box{opacity:1; transform:none; max-height:600px}
+  .after-box .ba-lab{font-size:10.5px; font-weight:850; letter-spacing:.2em; text-transform:uppercase; color:var(--accent2); margin:14px 0 4px}
+
+  /* desktop split: brand left 42% / operation right 58% */
+  .promise{position:relative; z-index:1; font-size:15px; font-weight:750; letter-spacing:.01em; color:var(--ink); margin:18px 0 4px}
+  .promise .zh{display:block; font-size:12.5px; font-weight:600; color:var(--muted); margin-top:4px}
+  .promise b{color:var(--accent2)}
+  .sub-short{display:none}
+  .zh-short{display:none}
+  @media (min-width:1024px){
+    .wrap{max-width:1120px; padding:26px 28px calc(48px + env(safe-area-inset-bottom))}
+    .split{display:grid; grid-template-columns:42fr 58fr; gap:54px; align-items:start; margin-top:10px}
+    .brand-col{padding-top:26px}
+    .brand-col .display{font-size:clamp(40px,3.4vw,46px); margin:18px 0 18px; letter-spacing:-.032em}
+    .brand-col .ghost60{font-size:172px; top:64px; right:-42px}
+    .brand-col .sub{font-size:17.5px; max-width:440px}
+    .op-col .card{padding:30px}
+    .op-col .history{margin-top:22px}
+    #step2, #doneSection{max-width:680px; margin:0 auto; width:100%}
+    #step2 .display, #doneSection .display{margin-top:26px}
+  }
+
   @media (max-width:480px){
-    .wrap{padding:16px 16px calc(36px + env(safe-area-inset-bottom))}
-    .display{margin:20px 0 12px}
-    .sub{font-size:15px}
-    .sub-zh{margin-bottom:20px}
-    .card{padding:18px}
-    .chip{padding:7px 12px; font-size:12.5px}
-    .btn-primary{padding:16px; font-size:17.5px}
-    .done-card{padding:24px 20px 22px}
-    .dc-meta{gap:20px}
-    .dc-foot{flex-direction:column; align-items:flex-start; gap:6px}
+    .wrap{padding:14px 16px calc(36px + env(safe-area-inset-bottom))}
+    header{margin-bottom:6px}
+    .rail{margin:10px 0 2px}
+    .rail-seg .rlab{font-size:8.5px; letter-spacing:.07em; margin-top:6px}
+    .display{margin:14px 0 10px; font-size:38px; line-height:1.05}
+    .gridlay{opacity:.25}
+    .sub{font-size:14.5px; line-height:1.5; margin-bottom:4px}
+    .sub-full{display:none}
+    .sub-short{display:block}
+    .zh-full{display:none}
+    .zh-short{display:inline}
+    .sub-zh{font-size:12px; margin-bottom:10px}
+    .promise{font-size:13.5px; margin-top:10px}
+    .promise .zh{display:inline; margin:0 0 0 6px}
+    .live-line{margin-bottom:12px; font-size:12px}
+    .form-guide{font-size:11.5px; margin-top:6px}
+    .form-guide .zh{font-size:11px}
+    .card{padding:17px}
+    label.step-label{margin-bottom:10px}
+    textarea{padding:13px 14px; font-size:16px}
+    .chips{margin-top:10px; gap:7px}
+    .chip{padding:7px 12px; font-size:12.5px; min-height:40px}
+    .chip-more-btn{min-height:40px; padding:7px 12px; font-size:12.5px}
+    .btn-primary{padding:15px; font-size:17px; margin-top:14px}
+    .fineprint{margin-top:10px; font-size:11.5px}
+    .demo-link{margin-top:10px; padding:10px}
+    .done-card{padding:26px 21px 23px}
+    .dc-meta{gap:22px}
+    .dc-meta div b{font-size:29px}
+    .dc-foot{flex-direction:column; align-items:flex-start; gap:9px}
+    .t-controls{gap:8px}
+    .t-btn{padding:13px 20px}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
@@ -241,21 +376,29 @@
 </style>
 </head>
 <body>
+<div class="atmo" aria-hidden="true"></div>
+<div class="gridlay" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 <a class="skip" href="#taskInput">Skip to the input</a>
 <div class="wrap">
   <header>
     <div class="logo" translate="no"><span class="dot">1</span> One Thing</div>
-    <div class="stats"><b id="statTotal">0</b> done<br><span id="statToday">0 today</span></div>
+    <div class="stats"><span class="stats-you">You · 你已完成</span><b id="statTotal">0</b> done<br><span id="statToday">0 today</span></div>
   </header>
-  <div class="rail" id="rail"><span class="on"></span><span></span><span></span></div>
+  <div class="rail" id="rail"><div class="rail-seg on"><span class="bar"></span><span class="rlab"><b>01</b> Your one thing</span></div><div class="rail-seg"><span class="bar"></span><span class="rlab"><b>02</b> The first step</span></div><div class="rail-seg"><span class="bar"></span><span class="rlab"><b>03</b> You did it</span></div></div>
 
   <!-- STEP 1 -->
   <main id="step1" class="active">
-    <h1 class="display enter">Stop <span class="strike">planning everything</span>.<br>Start the one thing<span class="period">.</span></h1>
-    <p class="sub enter enter-2">You know what to do, you just haven't started. Type the thing you keep avoiding, and we shrink it to a first step you can finish in 60 seconds.</p>
-    <p class="sub-zh enter enter-2">你不是不知道该做什么，你是迟迟不开始。把拖着的那件事打进来，只做 60 秒。</p>
+    <div class="split">
+    <div class="brand-col">
+    <div class="hero-zone"><div class="ghost60" aria-hidden="true">60</div><h1 class="display"><span class="hl"><span>Stop <span class="strike">planning</span>.</span></span><span class="hl"><span>Start the one thing<span class="period">.</span></span></span></h1></div>
+    <p class="sub sub-full enter enter-2">You know what to do, you just haven't started. Type the thing you keep avoiding, and we shrink it to a first step you can finish in 60 seconds.</p>
+    <p class="sub sub-short enter enter-2">Type the thing you keep avoiding — we shrink it to a 60-second first step.</p>
+    <p class="sub-zh enter enter-2"><span class="zh-full">你不是不知道该做什么，你是迟迟不开始。把拖着的那件事打进来，只做 60 秒。</span><span class="zh-short">把拖着的那件事打进来，只做 60 秒。</span></p>
+    <p class="promise enter enter-2">One task. <b>Sixty seconds.</b> Started.<span class="zh">一件事，60 秒，开始。</span></p>
     <p class="live-line enter enter-2" id="liveLine" style="display:none" role="status"><span class="pulse" aria-hidden="true"></span><span id="liveLineText"></span></p>
-
+    </div>
+    <div class="op-col">
     <div class="card enter enter-3">
       <label class="step-label" for="taskInput"><span class="n">1</span> The thing you keep avoiding</label>
       <textarea id="taskInput" name="task" rows="2" maxlength="140" placeholder="e.g. Write the report I've been putting off…" autocomplete="off"></textarea>
@@ -263,23 +406,30 @@
         <span class="hint" id="lenHint"></span>
         <span class="hint" id="charCount">0/140</span>
       </div>
+      <p class="form-guide">Tell us what you've been putting off — we'll make the first step smaller.<span class="zh">说出你一直拖着的事，我们把第一步变小。</span></p>
       <div class="chips" id="chips">
         <button class="chip" type="button">Finish my homework</button>
         <button class="chip" type="button">Clean my desk</button>
         <button class="chip" type="button">Reply to that email</button>
         <button class="chip" type="button">Go for a run</button>
+        <span class="chips-more" id="chipsMore">
         <button class="chip" type="button">写完那篇拖了很久的稿子</button>
         <button class="chip" type="button">给朋友道个歉</button>
         <button class="chip" type="button">开始记账存钱</button>
         <button class="chip" type="button">预约看牙</button>
+        </span>
+        <button class="chip-more-btn" type="button" id="chipsMoreBtn" aria-expanded="false">More ideas · 更多</button>
       </div>
-      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds</button>
+      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds →</button>
+      <button class="demo-link" type="button" id="demoBtn">Try a 15-second demo · 15 秒快速体验</button>
       <p class="fineprint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
     </div>
 
     <div class="history" id="historyBox" style="display:none">
       <h3>Recently done <span>最近完成</span></h3>
       <div id="historyList"></div>
+    </div>
+    </div>
     </div>
   </main>
 
@@ -290,11 +440,20 @@
     <p class="sub-zh">不用做完整件事，只做这一步。</p>
     <div class="card">
       <label class="step-label"><span class="n">2</span> Do only this</label>
-      <p class="your-task">Your thing: <b id="echoTask"></b></p>
-      <p class="first-step" id="firstStep"></p>
-      <p class="first-step-zh" id="firstStepZh"></p>
-      <div class="why" id="whyBox"></div>
-      <p class="save-hint">Finish this minute and it lands in your done list on this device.<br><span class="zh">做完这一分钟，就会记进这台设备的完成列表。</span></p>
+      <p class="t-demo" id="step2DemoTag" style="display:none"><span class="demo-tag">Demo mode · 15 seconds</span></p>
+      <div class="shrink-stage" id="shrinkStage">
+        <div class="before-box">
+          <p class="ba-lab">Before · 你拖着的事</p>
+          <p class="ba-task" id="beforeTask"></p>
+        </div>
+        <div class="after-box">
+          <p class="ba-lab">After · Your first step</p>
+          <p class="first-step" id="firstStep"></p>
+          <p class="first-step-zh" id="firstStepZh"></p>
+          <div class="why" id="whyBox"></div>
+        </div>
+      </div>
+      <p class="save-hint" id="saveHint">Finish this minute and it lands in your done list on this device.<br><span class="zh">做完这一分钟，就会记进这台设备的完成列表。</span></p>
       <button class="btn btn-start" id="startBtn">Start 60 seconds<small>开始 60 秒 · 只做这一步</small></button>
       <div class="row">
         <button class="btn btn-outline" id="anotherStepBtn" type="button">Another first step</button>
@@ -309,20 +468,22 @@
     <p class="sub">Screenshot this card and post it where people can see it. Starting is contagious.</p>
     <p class="sub-zh">截图这张卡，发到评论区报个数。开始，是会传染的。</p>
     <div class="done-card" id="doneCard">
+      <div class="dc-sheen" aria-hidden="true"></div>
       <div class="dc-top">
         <div class="dc-kicker" translate="no">One Thing</div>
         <div class="dc-check" aria-hidden="true">✓</div>
       </div>
-      <div class="dc-title">I did the one thing.</div>
       <div class="dc-task" id="dcTask"></div>
+      <div class="dc-title">I did the one thing.</div>
+      <p class="dc-demo-tag" id="dcDemoTag" style="display:none"><span class="demo-tag">Demo · Not counted</span></p>
       <div class="dc-rule"></div>
       <div class="dc-meta">
-        <div><b id="dcMinutes">1</b><span>× 60 seconds</span></div>
+        <div><b id="dcMinutes">1</b><span id="dcMinutesLab">× 60 seconds</span></div>
         <div><b id="dcTotal">1</b><span>Total done</span></div>
         <div><b id="dcDate"></b><span>Date</span></div>
       </div>
       <div class="dc-foot">
-        <div class="dc-brand"><b>Stop planning everything.</b><br>Start the one thing in 60 seconds.</div>
+        <div class="dc-brand"><b>Stop planning.</b><br>Start the one thing in 60 seconds.</div>
         <div class="dc-url" translate="no">hihhuhnu.github.io/one-thing</div>
       </div>
     </div>
@@ -336,7 +497,7 @@
       <h3>Finished just now <span>刚刚完成的人</span></h3>
       <div id="wallList"></div>
     </div>
-    <p class="share-tip">📸 Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
+    <p class="share-tip">Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
     <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
     <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
     <button class="btn btn-ghost" id="againBtn">Do another one thing</button>
@@ -345,6 +506,7 @@
 
 <!-- TIMER -->
 <div id="timerOverlay" role="dialog" aria-label="60 second timer">
+  <p class="t-demo" id="timerDemoTag" style="display:none"><span class="demo-tag">Demo mode · 15 seconds</span></p>
   <p class="t-task" id="tTask"></p>
   <p class="t-step" id="tStep"></p>
   <div class="ring-wrap">
@@ -355,21 +517,23 @@
           <stop offset="100%" stop-color="#FF5C28"></stop>
         </linearGradient>
       </defs>
+      <circle class="ring-ticks" cx="100" cy="100" r="97"></circle>
       <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
       <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90"></circle>
     </svg>
     <div class="t-num" id="tNum">60</div>
   </div>
-  <p class="t-round" id="tRound">Minute 1</p>
+  <p class="t-round" id="tRound">Your 60-second focus</p>
   <div class="t-controls">
     <button class="t-btn" id="pauseBtn">Pause</button>
     <button class="t-btn t-btn-finish" id="finishEarlyBtn">I'm done</button>
-    <button class="t-btn" id="giveUpBtn">Stop</button>
+    <button class="t-btn t-btn-stop" id="giveUpBtn">Stop</button>
   </div>
 </div>
 
 <!-- ASK -->
 <div id="askOverlay" role="dialog" aria-label="Time is up">
+  <div class="embers" id="askEmbers" aria-hidden="true"></div>
   <p class="ask-q">Time's up.<br>Done — or one more minute<span class="period">?</span></p>
   <p class="ask-sub" id="askSub">做完了，还是再来一分钟？</p>
   <div class="ask-btns">
@@ -401,15 +565,15 @@
          ["Write down the first word or formula you need to learn, three times.","把第一个要学的单词或公式，写三遍。"]],
       w:"Starting to study feels huge. Looking at one page is tiny — and tiny gets done." },
     { id:"exercise", k:["run","exercise","workout","gym","walk","yoga","push","跑步","晨跑","慢跑","长跑","公里","运动","健身","锻炼","散步","瑜伽","俯卧撑"],
-      s:[["Put your shoes on and stand at the door. You may stop there.","穿上鞋，站到门口。你可以在那里停下。"],
+      s:[["Stand up and walk briskly in place for 60 seconds. Just move.","站起来，原地快走 60 秒。动起来就行。"],
          ["Do 10 jumping jacks right where you are. That's it.","就在原地做 10 个开合跳。就这些。"],
-         ["Walk to the nearest corner and back. One minute, no more.","走到最近的路口再走回来。一分钟，不多走。"]],
-      w:"You don't need motivation to exercise. You need shoes on feet. Motion creates motivation." },
+         ["Walk out the door and to the nearest corner, then back. One minute.","走出门，到最近的路口再回来。一分钟。"]],
+      w:"You don't need motivation to exercise. You need 60 seconds of movement. Motion creates motivation." },
     { id:"cleaning", k:["clean","tidy","organize","room","desk","wash","laundry","cook","打扫","整理","收拾","洗衣服","房间","桌子","衣服","碗","做饭","洗碗","倒垃圾","拖地","晾衣服","厨房"],
       s:[["Pick up exactly 5 things and put them where they belong.","只拿 5 样东西，放回它们该在的地方。"],
          ["Clear one small square of the desk. Only that square.","清出一小块桌面。只清那一块。"],
          ["Take out one bag of trash. One bag, then stop if you want.","拎一袋垃圾出去。一袋，想停就停。"],
-         ["Wash exactly one bowl, or boil one pot of water. One thing.","只洗一个碗，或者只烧一壶水。只做一样。"]],
+         ["Wash exactly one bowl. One bowl, then stop if you want.","只洗一个碗。洗完，想停就停。"]],
       w:"'Clean the room' is a mountain. Five objects is a molehill you can actually climb." },
     { id:"messaging", k:["email","reply","message","call","text","send","回","邮件","消息","打电话","联系","发给","微信"],
       s:[["Open the conversation and type only the first line: 'Hi, about…'","打开对话，只打第一句：「你好，关于……」"],
@@ -524,7 +688,7 @@
   }
 
   /* ---------- state ---------- */
-  var state = { task:"", seed:0, step:null, why:"", category:"generic", round:1, timerId:null, left:60, paused:false, total:0, today:0 };
+  var state = { task:"", seed:0, step:null, why:"", category:"generic", round:1, timerId:null, left:60, paused:false, total:0, today:0, demo:false, duration:60, _shownSec:null };
   var CIRC = 2 * Math.PI * 90;
 
   function loadStats(){
@@ -540,8 +704,14 @@
       state.today = memData ? memData.items.length : 0;
       if (memData) renderHistory(memData.items);
     }
-    $("statTotal").textContent = state.total;
     $("statToday").textContent = state.today + " today";
+    (function(){
+      var el = $("statTotal"), target = state.total;
+      if (!target || target < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = target; return; }
+      var t0 = null;
+      function step(ts){ if (!t0) t0 = ts; var k = Math.min(1, (ts - t0)/650); el.textContent = Math.round(target * (1 - Math.pow(1-k, 3))); if (k < 1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
+    })();
   }
   var memData = null; // fallback when localStorage is unavailable (private mode etc.)
   function saveCompletion(){
@@ -588,6 +758,27 @@
   }
   function escapeHtml(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
+
+  /* celebration embers (visual only) */
+  function burstEmbers(boxId){
+    var box = $(boxId); if (!box) return;
+    box.innerHTML = "";
+    var colors = ["#FF8A3D","#FF5C28","#3CBF7C","#FFD9A8"];
+    for (var i=0;i<26;i++){
+      var e = document.createElement("span");
+      e.className = "ember";
+      var ang = (Math.PI*2) * (i/26) + Math.random()*0.4;
+      var dist = 120 + Math.random()*230;
+      e.style.setProperty("--dx", Math.round(Math.cos(ang)*dist) + "px");
+      e.style.setProperty("--dy", Math.round(Math.sin(ang)*dist - 60) + "px");
+      e.style.background = colors[i % colors.length];
+      e.style.boxShadow = "0 0 10px " + colors[i % colors.length];
+      e.style.animationDelay = (Math.random()*0.25).toFixed(2) + "s";
+      box.appendChild(e);
+    }
+    setTimeout(function(){ box.innerHTML = ""; }, 2600);
+  }
+
   function toast(msg){
     var t = $("toast"); t.textContent = msg; t.classList.add("show");
     setTimeout(function(){ t.classList.remove("show"); }, 2400);
@@ -627,6 +818,34 @@
     }
   });
   shrinkBtn.addEventListener("click", goStep2);
+  $("chipsMoreBtn").addEventListener("click", function(){
+    var box = $("chipsMore"), open = box.classList.toggle("open");
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.textContent = open ? "Less · 收起" : "More ideas · 更多";
+  });
+  $("demoBtn").addEventListener("click", function(){
+    state.demo = true;
+    input.value = "Reply to that email I've been avoiding";
+    refreshInputState();
+    goStep2();
+  });
+  function refreshDemoUI(){
+    $("step2DemoTag").style.display = state.demo ? "block" : "none";
+    $("startBtn").innerHTML = state.demo
+      ? "Start 15-second demo<small>演示 15 秒 · 不计入数据</small>"
+      : "Start 60 seconds<small>开始 60 秒 · 只做这一步</small>";
+    $("moreBtn").textContent = state.demo ? "+ One more demo round · 再来一轮演示" : "+ One more minute · 再来一分钟";
+    $("saveHint").innerHTML = state.demo
+      ? "Demo run — finishing shows the card, but nothing is saved or counted.<br><span class=\"zh\">演示：完成只展示卡片，不保存、不计数。</span>"
+      : "Finish this minute and it lands in your done list on this device.<br><span class=\"zh\">做完这一分钟，就会记进这台设备的完成列表。</span>";
+  }
+  function playShrinkMoment(){
+    var st = $("shrinkStage");
+    $("beforeTask").textContent = state.task;
+    st.classList.remove("shrunk");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches){ st.classList.add("shrunk"); return; }
+    setTimeout(function(){ st.classList.add("shrunk"); }, 360);
+  }
 
   function goStep2(){
     state.task = input.value.trim();
@@ -636,19 +855,21 @@
     var h = 0; for (var i=0;i<state.task.length;i++) h = (h*31 + state.task.charCodeAt(i)) >>> 0;
     state.seed = h % 3; state.round = 1;
     applyStep();
+    refreshDemoUI();
     showSection("step2", 1);
+    playShrinkMoment();
     window.scrollTo(0,0);
   }
   function applyStep(){
     var r = shrink(state.task, state.seed);
     state.step = r.step; state.why = r.why; state.category = r.category || "generic";
-    $("echoTask").textContent = state.task;
     $("firstStep").textContent = r.step[0];
     $("firstStepZh").textContent = r.step[1];
     $("whyBox").innerHTML = "<b>Why this works:</b> " + escapeHtml(r.why);
   }
   $("anotherStepBtn").addEventListener("click", function(){ state.seed++; applyStep(); });
   $("backBtn").addEventListener("click", function(){
+    state.demo = false; refreshDemoUI();
     showSection("step1", 0); refreshInputState(); input.focus();
   });
 
@@ -658,12 +879,18 @@
   ring.style.strokeDashoffset = 0;
 
   function startTimer(){
-    state.left = 60; state.paused = false;
+    state.duration = state.demo ? 15 : 60;
+    state.left = state.duration; state.paused = false; state._shownSec = null;
     $("pauseBtn").textContent = "Pause";
     $("tTask").textContent = state.task;
     $("tStep").textContent = state.step[0];
-    $("tRound").textContent = "Minute " + state.round + "\n第 " + state.round + " 分钟";
+    $("tRound").textContent = state.round > 1
+      ? "Round " + state.round + " · 第 " + state.round + " 轮"
+      : (state.demo ? "Your 15-second demo focus\n演示模式 · 不计入数据" : "Your 60-second focus\n只做这一步");
+    disarmStop();
+    $("timerDemoTag").style.display = state.demo ? "block" : "none";
     $("timerOverlay").classList.remove("paused");
+    $("timerOverlay").classList.remove("danger");
     $("timerOverlay").classList.add("show");
     $("askOverlay").classList.remove("show");
     drawTimer();
@@ -672,9 +899,18 @@
     state._last = Date.now();
   }
   function drawTimer(){
-    $("tNum").textContent = Math.ceil(state.left);
-    $("tNum").classList.toggle("urgent", state.left <= 10 && state.left > 0);
-    ring.style.strokeDashoffset = CIRC * (1 - state.left/60);
+    var dur = state.duration || 60;
+    var sec = Math.ceil(state.left);
+    $("timerOverlay").style.setProperty("--p", (1 - state.left/dur).toFixed(3));
+    var num = $("tNum");
+    num.textContent = sec;
+    if (sec !== state._shownSec){
+      state._shownSec = sec;
+      num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+    }
+    var dangerAt = dur === 15 ? 5 : 10;
+    $("timerOverlay").classList.toggle("danger", state.left <= dangerAt && state.left > 0);
+    ring.style.strokeDashoffset = CIRC * (1 - state.left/dur);
   }
   function tick(){
     var now = Date.now();
@@ -686,9 +922,14 @@
       clearInterval(state.timerId);
       beep();
       if (navigator.vibrate) navigator.vibrate([120,60,120]);
-      $("timerOverlay").classList.remove("show");
-      $("askSub").textContent = "You did " + state.round + " minute" + (state.round>1?"s":"") + " on: " + state.task + " · 做完了，还是再来一分钟？";
-      $("askOverlay").classList.add("show");
+      setTimeout(function(){
+        $("timerOverlay").classList.remove("show");
+        $("askSub").textContent = state.demo
+          ? "Demo done — that's the whole loop. · 演示完成，这就是完整流程。"
+          : "You did " + state.round + " minute" + (state.round>1?"s":"") + " on: " + state.task + " · 做完了，还是再来一分钟？";
+        $("askOverlay").classList.add("show");
+        burstEmbers("askEmbers");
+      }, 320);
       return;
     }
     drawTimer();
@@ -714,7 +955,21 @@
     $("timerOverlay").classList.toggle("paused", state.paused);
     this.textContent = state.paused ? "Resume" : "Pause";
   });
+  var stopArmTimer = null;
+  function disarmStop(){
+    var b = $("giveUpBtn");
+    b.textContent = "Stop";
+    b.classList.remove("armed");
+    if (stopArmTimer){ clearTimeout(stopArmTimer); stopArmTimer = null; }
+  }
   $("giveUpBtn").addEventListener("click", function(){
+    if (!this.classList.contains("armed")){
+      this.textContent = "Sure?";
+      this.classList.add("armed");
+      stopArmTimer = setTimeout(disarmStop, 3000);
+      return;
+    }
+    disarmStop();
     clearInterval(state.timerId);
     $("timerOverlay").classList.remove("show");
     toast("Stopped. The step is still here when you're ready.");
@@ -736,13 +991,30 @@
     completeOneThing();
   });
   function completeOneThing(){
-    var data = saveCompletion();
-    state.total = data.total;
     var d = new Date();
     $("dcTask").textContent = "“" + state.task + "”";
-    $("dcMinutes").textContent = state.round;
-    $("dcTotal").textContent = data.total;
     $("dcDate").textContent = new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d);
+    if (state.demo){
+      // Demo: show the card only. No localStorage write, no server report, no counting.
+      $("dcMinutes").textContent = "15";
+      $("dcMinutesLab").textContent = "second demo";
+      $("dcTotal").textContent = state.total;
+      $("dcDemoTag").style.display = "block";
+      $("cheerLine").innerHTML = "That's the whole loop — in 15 seconds. Now try your real one thing.<br><span class=\"zh\">这就是完整流程。现在，试试你真正拖着的那件事。</span>";
+      $("savedLine").classList.remove("warn");
+      $("savedLineText").innerHTML = "Demo only — nothing was saved or counted.<br><span class=\"zh\">演示模式：没有保存，也没有计入任何数据。</span>";
+      $("doneHistoryBox").style.display = "none";
+      showSection("doneSection", 2);
+      window.scrollTo(0,0);
+      fetchStats();
+      return;
+    }
+    var data = saveCompletion();
+    state.total = data.total;
+    $("dcMinutes").textContent = state.round;
+    $("dcMinutesLab").textContent = "× 60 seconds";
+    $("dcTotal").textContent = data.total;
+    $("dcDemoTag").style.display = "none";
     var cheer = CHEERS[(data.total - 1) % CHEERS.length];
     $("cheerLine").innerHTML = escapeHtml(cheer[0]) + '<br><span class="zh">' + escapeHtml(cheer[1]) + '</span>';
     if (state.persisted){
@@ -759,6 +1031,8 @@
     loadStats();
   }
   $("againBtn").addEventListener("click", function(){
+    state.demo = false; refreshDemoUI();
+    $("dcDemoTag").style.display = "none";
     input.value = ""; refreshInputState();
     showSection("step1", 0);
     input.focus(); window.scrollTo(0,0);
@@ -766,6 +1040,7 @@
 
   /* ---------- share ---------- */
   function resultText(){
+    if (state.demo) return "I just tried the 15-second demo of One Thing — it shrinks the thing you keep avoiding into a 60-second first step. Try yours: https://hihhuhnu.github.io/one-thing/";
     return "I did the one thing: “" + state.task + "” — started in " + state.round + " × 60 seconds with One Thing. Stop planning everything. Start the one thing: https://hihhuhnu.github.io/one-thing/";
   }
   $("copyBtn").addEventListener("click", function(){
@@ -798,9 +1073,14 @@
     var glow2 = x.createRadialGradient(-120, H+80, 40, -120, H+80, 560);
     glow2.addColorStop(0, "rgba(255,92,40,0.18)"); glow2.addColorStop(1, "rgba(255,92,40,0)");
     x.fillStyle = glow2; x.fillRect(0,0,W,H);
+    // concentric ring motif, top-right
+    x.strokeStyle = "rgba(255,255,255,0.10)"; x.lineWidth = 3;
+    [150, 210, 270].forEach(function(r){ x.beginPath(); x.arc(W-40, 60, r, 0, Math.PI*2); x.stroke(); });
+    x.strokeStyle = "rgba(255,138,61,0.5)"; x.lineWidth = 5;
+    x.beginPath(); x.arc(W-40, 60, 210, Math.PI*0.9, Math.PI*1.7); x.stroke();
     // watermark "1"
-    x.fillStyle = "rgba(255,255,255,0.06)"; x.font = "900 620px sans-serif"; x.textAlign = "right";
-    x.fillText("1", W+30, 430); x.textAlign = "left";
+    x.fillStyle = "rgba(255,255,255,0.055)"; x.font = "900 680px sans-serif"; x.textAlign = "right";
+    x.fillText("1", W+30, 460); x.textAlign = "left";
     // kicker + check badge
     x.fillStyle = "#FFB59D"; x.font = "800 34px sans-serif";
     x.fillText("O N E  T H I N G", 80, 150);
@@ -810,49 +1090,71 @@
     x.strokeStyle = "#FFFFFF"; x.lineWidth = 11; x.lineCap = "round"; x.lineJoin = "round";
     x.beginPath(); x.moveTo(W-166, 120); x.lineTo(W-146, 142); x.lineTo(W-112, 96); x.stroke();
     // title
-    x.fillStyle = "#FFFFFF"; x.font = "900 96px sans-serif";
-    x.fillText("I did the", 80, 290); x.fillText("one thing.", 80, 404);
-    // task
+    x.fillStyle = "#D8D0BF"; x.font = "850 64px sans-serif";
+    x.fillText("I did the one thing.", 80, 300);
+    if (state.demo){
+      x.fillStyle = "#FFC9B3"; x.font = "850 30px sans-serif";
+      x.fillText("D E M O  ·  N O T  C O U N T E D", 80, 352);
+    }
+    // task — visual center, centered
     var taskText = "“" + state.task + "”";
-    var tSize = taskText.length > 90 ? 36 : (taskText.length > 50 ? 42 : 48);
-    x.font = "italic 500 " + tSize + "px Georgia, 'Songti SC', serif"; x.fillStyle = "#EDE6DA";
-    wrapText(x, taskText, 80, 530, W-160, Math.round(tSize*1.4));
+    var tSize = taskText.length > 90 ? 42 : (taskText.length > 50 ? 50 : 58);
+    x.font = "italic 600 " + tSize + "px Georgia, 'Songti SC', serif"; x.fillStyle = "#FFF8EC";
+    x.textAlign = "center";
+    var lines = wrapLines(x, taskText, W-220);
+    var lh = Math.round(tSize*1.42), startY = 600 - Math.round((lines.length-1)*lh/2);
+    // small rule above task
+    var trule = x.createLinearGradient(W/2-70, 0, W/2+70, 0);
+    trule.addColorStop(0, "rgba(255,138,61,0)"); trule.addColorStop(0.5, "#FF8A3D"); trule.addColorStop(1, "rgba(255,138,61,0)");
+    x.fillStyle = trule; x.fillRect(W/2-70, startY - tSize - 34, 140, 3);
+    x.fillStyle = "#FFF8EC";
+    lines.forEach(function(ln, li){ x.fillText(ln, W/2, startY + li*lh); });
+    x.textAlign = "left";
     // rule
     var rule = x.createLinearGradient(80, 0, W-80, 0);
     rule.addColorStop(0, "rgba(255,255,255,0.28)"); rule.addColorStop(1, "rgba(255,255,255,0.05)");
     x.fillStyle = rule; x.fillRect(80, 940, W-160, 2);
-    // meta
+    // meta (actual values; demo shows 15-second demo, total unchanged)
     var d = new Date();
+    x.fillStyle = "#FF8A3D"; x.font = "900 104px sans-serif";
+    x.fillText(state.demo ? "15" : String(state.round), 80, 1058);
     x.fillStyle = "#FFFFFF"; x.font = "900 88px sans-serif";
-    x.fillText(String(state.round), 80, 1050);
     x.fillText(String(state.total), 430, 1050);
     x.fillText(new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d), 780, 1050);
     x.font = "700 26px sans-serif"; x.fillStyle = "#A79E8F";
-    x.fillText("× 60 SECONDS", 80, 1096); x.fillText("TOTAL DONE", 430, 1096); x.fillText("DATE", 780, 1096);
+    x.fillText(state.demo ? "SECOND DEMO" : "× 60 SECONDS", 80, 1096); x.fillText("TOTAL DONE", 430, 1096); x.fillText("DATE", 780, 1096);
     // footer
     x.font = "700 32px sans-serif"; x.fillStyle = "#FFFFFF";
-    x.fillText("Stop planning everything.", 80, 1216);
+    x.fillText("Stop planning.", 80, 1216);
     x.font = "400 30px sans-serif"; x.fillStyle = "#CFC7B8";
     x.fillText("Start the one thing in 60 seconds.", 80, 1262);
-    x.font = "700 27px sans-serif"; x.fillStyle = "#FFB59D"; x.textAlign = "right";
-    x.fillText("hihhuhnu.github.io/one-thing", W-80, 1262); x.textAlign = "left";
+    x.font = "700 27px sans-serif"; x.textAlign = "right";
+    var urlTxt = "hihhuhnu.github.io/one-thing";
+    var uw = x.measureText(urlTxt).width;
+    x.strokeStyle = "rgba(255,181,157,0.4)"; x.lineWidth = 2;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(W-80-uw-36, 1222, uw+36, 52, 26); else x.rect(W-80-uw-36, 1222, uw+36, 52);
+    x.stroke();
+    x.fillStyle = "#FFB59D";
+    x.fillText(urlTxt, W-98, 1258); x.textAlign = "left";
     var a = document.createElement("a");
     a.download = "one-thing-done.png";
     a.href = c.toDataURL("image/png");
     a.click();
     toast("Card saved. Post it where people will see it.");
   });
-  function wrapText(x, text, px, py, maxW, lh){
-    var chars = text.split(""), line = "", y = py, maxY = py + lh*6;
+  function wrapLines(x, text, maxW){
+    var chars = text.split(""), line = "", out = [];
     for (var i=0;i<chars.length;i++){
       var test = line + chars[i];
       if (x.measureText(test).width > maxW && line){
-        x.fillText(line, px, y); line = chars[i]; y += lh;
-        if (y > maxY){ line = line.slice(0, Math.max(1, line.length-1)) + "…"; break; }
+        out.push(line); line = chars[i];
+        if (out.length >= 5){ line = line.slice(0, Math.max(1, line.length-1)) + "…"; break; }
       }
       else line = test;
     }
-    if (line) x.fillText(line, px, y);
+    if (line) out.push(line);
+    return out;
   }
 
   /* ---------- live stats (real, anonymous; hidden when API is down) ---------- */
@@ -860,7 +1162,7 @@
   // e.g. "https://one-thing-api.<your-subdomain>.workers.dev" (see DEPLOY-CF.md).
   var API_BASE = "https://one-thing-api.gongbenwucang507.workers.dev";
   var CATEGORY_LABELS = {
-    "writing":["Writing","写作"], "study":["Studying","学习"], "exercise":["Exercise","运动"],
+    "writing":["Writing","写作"], "study":["Studying","学习"], "exercise":["Movement","动起来"],
     "cleaning":["Cleaning up","清洁家务"], "messaging":["A message","消息联系"], "coding":["Coding","代码开发"],
     "publishing":["Publishing","发布"], "social":["A social step","社交"], "work-report":["Work report","工作汇报"],
     "design":["Design","设计"], "reading":["Reading","阅读"], "saving":["Saving money","存钱记账"],
