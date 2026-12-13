@@ -471,7 +471,7 @@
   }
   $("anotherStepBtn").addEventListener("click", function(){ state.seed++; applyStep(); });
   $("backBtn").addEventListener("click", function(){
-    $("step2").style.display="none"; $("step1").style.display="block"; input.focus();
+    $("step2").style.display="none"; $("step1").style.display="block"; refreshInputState(); input.focus();
   });
 
   /* ---------- timer ---------- */
@@ -560,7 +560,7 @@
     loadStats();
   });
   $("againBtn").addEventListener("click", function(){
-    input.value = ""; shrinkBtn.disabled = true;
+    input.value = ""; refreshInputState();
     $("doneSection").style.display="none"; $("step1").style.display="block";
     input.focus(); window.scrollTo(0,0);
   });
