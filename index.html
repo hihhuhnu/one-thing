@@ -5,117 +5,201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>One Thing — Start the one thing in 60 seconds</title>
 <meta name="description" content="Stop planning everything. Type the thing you keep avoiding, shrink it to a 60-second first step, and start.">
-<meta name="theme-color" content="#12100E">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23FF5C28'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>1</text></svg>">
+<meta name="theme-color" content="#0C0B09">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23FF5C28'/><text x='50' y='67' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900'>1</text></svg>">
 <style>
   :root{
-    --ink:#12100E; --paper:#F6F1E9; --paper2:#EFE7DA; --accent:#FF5C28; --accent-d:#E04A1B;
-    --muted:#7A7268; --line:#E2D9CA; --card:#FFFDF9; --green:#1E7A4C;
-    --radius:20px;
+    --bg:#0C0B09; --bg2:#14120F;
+    --ink:#F5F0E8; --ink-dim:#CFC7B8; --muted:#8E8676;
+    --accent:#FF5C28; --accent2:#FF8A3D; --accent-d:#E04A1B;
+    --green:#2FA866;
+    --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+    --line:rgba(255,255,255,.09); --line-soft:rgba(255,255,255,.055);
+    --radius:22px;
+    --shadow:0 24px 60px rgba(0,0,0,.5), 0 4px 16px rgba(0,0,0,.35);
+    --ease:cubic-bezier(.22,.9,.28,1);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:var(--paper); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -180px, rgba(255,92,40,.16), rgba(255,92,40,0) 62%),
+      radial-gradient(700px 420px at 88% 108%, rgba(255,138,61,.07), rgba(255,138,61,0) 60%),
+      linear-gradient(180deg, var(--bg2) 0%, var(--bg) 340px);
+    background-color:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
-  .wrap{width:100%; max-width:560px; padding:28px 20px 40px; flex:1; display:flex; flex-direction:column}
-  header{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px}
-  .logo{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.02em; font-size:17px}
-  .logo .dot{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900}
-  .stats{text-align:right; font-size:12px; color:var(--muted); line-height:1.5}
-  .stats b{color:var(--ink); font-size:15px}
-  h1{font-size:clamp(34px,9vw,52px); line-height:1.04; letter-spacing:-.03em; margin:26px 0 10px; font-weight:900}
-  h1 .hl{color:var(--accent)}
-  .sub{font-size:16px; color:#4A453E; line-height:1.55; margin:0 0 4px}
-  .sub-zh{font-size:13px; color:var(--muted); margin:0 0 26px}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:0 10px 30px rgba(18,16,14,.06)}
-  label.step-label{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:12px}
-  label.step-label .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:0}
+  .wrap{width:100%; max-width:600px; padding:22px 20px 44px; flex:1; display:flex; flex-direction:column}
+
+  /* header */
+  header{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+  .logo{display:flex; align-items:center; gap:11px; font-weight:850; letter-spacing:-.02em; font-size:17px}
+  .logo .dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,var(--accent2),var(--accent) 55%,var(--accent-d));color:#fff;display:grid;place-items:center;font-size:18px;font-weight:900;box-shadow:0 6px 18px rgba(255,92,40,.4), inset 0 1px 0 rgba(255,255,255,.35)}
+  .stats{text-align:right; font-size:11.5px; color:var(--muted); line-height:1.45; letter-spacing:.02em}
+  .stats b{color:var(--ink); font-size:16px; font-variant-numeric:tabular-nums}
+
+  /* progress rail */
+  .rail{display:flex; gap:6px; margin:14px 0 4px}
+  .rail span{height:3px; flex:1; border-radius:99px; background:rgba(255,255,255,.1); transition:background .4s var(--ease)}
+  .rail span.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+  /* hero */
+  .kicker{font-size:11px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; color:var(--accent2); margin:26px 0 0}
+  h1{font-size:clamp(36px,9.5vw,56px); line-height:1.02; letter-spacing:-.035em; margin:12px 0 14px; font-weight:900}
+  h1 .hl{background:linear-gradient(92deg,var(--accent) 10%,var(--accent2) 90%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{font-size:16px; color:var(--ink-dim); line-height:1.6; margin:0 0 5px; max-width:480px}
+  .sub-zh{font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 26px}
+
+  /* sections + transitions */
+  main{display:none}
+  main.active{display:block; animation:rise .45s var(--ease) both}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+
+  .card{background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow)}
+  label.step-label{display:flex; align-items:center; gap:9px; font-size:11.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:14px}
+  label.step-label .n{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#14120F;display:grid;place-items:center;font-size:12px;letter-spacing:0;font-weight:900}
   textarea{
-    width:100%; border:2px solid var(--line); border-radius:14px; padding:14px 16px;
-    font-size:18px; line-height:1.45; font-family:inherit; resize:none; background:#fff; color:var(--ink); outline:none;
+    width:100%; border:1.5px solid var(--line); border-radius:16px; padding:15px 16px;
+    font-size:18px; line-height:1.45; font-family:inherit; resize:none; background:rgba(0,0,0,.28); color:var(--ink); outline:none;
+    transition:border-color .2s, box-shadow .2s, background .2s;
   }
-  textarea:focus{border-color:var(--accent)}
-  textarea::placeholder{color:#B9B0A1}
-  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
-  .chip{border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; color:#4A453E}
-  .chip:active{background:var(--paper2)}
-  .btn{
-    display:block; width:100%; border:none; cursor:pointer; border-radius:16px;
-    font-family:inherit; font-weight:800; text-align:center;
-  }
-  .btn-primary{background:var(--accent); color:#fff; font-size:19px; padding:18px; margin-top:16px; box-shadow:0 8px 20px rgba(255,92,40,.35)}
-  .btn-primary:active{background:var(--accent-d); transform:scale(.99)}
-  .btn-primary:disabled{background:#D8D0C2; box-shadow:none; cursor:default}
+  textarea:focus{border-color:var(--accent); background:rgba(0,0,0,.4); box-shadow:0 0 0 4px rgba(255,92,40,.16)}
+  textarea::placeholder{color:#5E574B}
+  .meta-row{display:flex;justify-content:space-between;align-items:center;margin-top:7px;min-height:16px}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.5}
+  #charCount{font-variant-numeric:tabular-nums}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 2px}
+  .chip{border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; color:var(--ink-dim); font-family:inherit; transition:all .18s var(--ease)}
+  .chip:hover{border-color:rgba(255,92,40,.55); color:var(--ink); transform:translateY(-1px); background:rgba(255,92,40,.08)}
+  .chip:active{transform:scale(.97)}
+  .btn{display:block; width:100%; border:none; cursor:pointer; border-radius:16px; font-family:inherit; font-weight:800; text-align:center; transition:transform .15s var(--ease), box-shadow .2s, background .2s, opacity .2s}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent) 55%,var(--accent-d)); color:#fff; font-size:18.5px; padding:18px; margin-top:18px; box-shadow:0 12px 30px rgba(255,92,40,.32), inset 0 1px 0 rgba(255,255,255,.3); letter-spacing:-.01em}
+  .btn-primary:hover{box-shadow:0 16px 38px rgba(255,92,40,.42), inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn-primary:disabled{background:rgba(255,255,255,.09); color:#6E675B; box-shadow:none; cursor:default}
   .btn-ghost{background:transparent; color:var(--muted); font-size:14px; padding:12px; font-weight:600}
-  .hint{font-size:12.5px; color:var(--muted); text-align:center; margin-top:10px; line-height:1.5}
+  .btn-ghost:hover{color:var(--ink-dim)}
+  .fineprint{font-size:12.5px; color:var(--muted); text-align:center; margin-top:14px; line-height:1.6}
+
   /* step 2 */
-  #step2{display:none}
-  .your-task{font-size:13px; color:var(--muted); margin-bottom:6px; word-break:break-word}
-  .your-task b{color:var(--ink)}
-  .first-step{font-size:clamp(22px,6vw,28px); font-weight:900; line-height:1.3; letter-spacing:-.01em; margin:4px 0 6px}
-  .first-step-zh{font-size:15px; color:#4A453E; line-height:1.55; margin:0 0 8px}
-  .why{font-size:13px; color:var(--muted); line-height:1.55; background:var(--paper); border-radius:12px; padding:12px 14px; margin:14px 0 4px}
-  .btn-start{background:var(--ink); color:#fff; font-size:22px; padding:22px; margin-top:18px; border-radius:18px}
-  .btn-start:active{transform:scale(.99)}
-  .btn-start small{display:block; font-size:12.5px; font-weight:600; color:#CFC7B8; margin-top:4px; letter-spacing:.06em}
-  .row{display:flex; gap:10px; margin-top:10px}
+  .your-task{font-size:13px; color:var(--muted); margin:0 0 8px; word-break:break-word; line-height:1.55}
+  .your-task b{color:var(--ink-dim); font-weight:650}
+  .first-step{font-size:clamp(23px,6.2vw,30px); font-weight:900; line-height:1.28; letter-spacing:-.015em; margin:2px 0 8px}
+  .first-step-zh{font-size:15px; color:var(--ink-dim); line-height:1.6; margin:0 0 4px}
+  .why{font-size:13px; color:var(--muted); line-height:1.6; background:rgba(0,0,0,.25); border:1px solid var(--line-soft); border-radius:14px; padding:13px 15px; margin:16px 0 2px}
+  .why b{color:var(--accent2); font-weight:750}
+  .btn-start{background:var(--ink); color:#14120F; font-size:22px; padding:22px; margin-top:20px; border-radius:18px; box-shadow:0 14px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); letter-spacing:-.01em}
+  .btn-start:hover{box-shadow:0 18px 42px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5)}
+  .btn-start small{display:block; font-size:12.5px; font-weight:650; color:#7A7264; margin-top:5px; letter-spacing:.05em}
+  .row{display:flex; gap:10px; margin-top:12px}
   .row .btn{flex:1}
-  .btn-outline{background:#fff; border:1.5px solid var(--line); color:var(--ink); font-size:14px; padding:13px}
+  .btn-outline{background:rgba(255,255,255,.04); border:1.5px solid var(--line); color:var(--ink); font-size:14px; padding:13px}
+  .btn-outline:hover{border-color:rgba(255,255,255,.22); background:rgba(255,255,255,.07)}
+
   /* timer overlay */
   #timerOverlay{
-    position:fixed; inset:0; background:var(--ink); color:#fff; z-index:50;
-    display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;
+    position:fixed; inset:0; z-index:50; color:var(--ink);
+    background:
+      radial-gradient(800px 600px at 50% 42%, rgba(255,92,40,.13), rgba(255,92,40,0) 65%),
+      radial-gradient(600px 400px at 50% 115%, rgba(255,138,61,.08), rgba(255,138,61,0) 60%),
+      #0A0908;
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center;
   }
-  #timerOverlay.show{display:flex}
-  .t-task{font-size:13px; color:#A79E8F; max-width:420px; line-height:1.5; margin-bottom:6px; word-break:break-word}
-  .t-step{font-size:clamp(20px,5.5vw,26px); font-weight:800; line-height:1.35; max-width:460px; margin-bottom:26px}
-  .ring-wrap{position:relative; width:min(72vw,300px); height:min(72vw,300px)}
-  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg)}
-  .ring-bg{fill:none; stroke:#2C2823; stroke-width:10}
-  .ring-fg{fill:none; stroke:var(--accent); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .25s linear}
-  .t-num{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(56px,16vw,84px); font-weight:900; letter-spacing:-.03em; font-variant-numeric:tabular-nums}
-  .t-round{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#A79E8F; margin-top:22px}
+  #timerOverlay.show{display:flex; animation:fadeIn .35s var(--ease) both}
+  @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+  .t-task{font-size:12.5px; letter-spacing:.06em; color:var(--muted); max-width:440px; line-height:1.55; margin:0 0 10px; word-break:break-word; text-transform:uppercase}
+  .t-step{font-size:clamp(21px,5.6vw,27px); font-weight:850; line-height:1.35; letter-spacing:-.01em; max-width:480px; margin:0 0 30px}
+  .ring-wrap{position:relative; width:min(74vw,310px); height:min(74vw,310px)}
+  .ring-wrap::before{content:""; position:absolute; inset:12%; border-radius:50%; background:radial-gradient(circle, rgba(255,92,40,.22), rgba(255,92,40,0) 68%); animation:breathe 4s ease-in-out infinite}
+  #timerOverlay.paused .ring-wrap::before{animation-play-state:paused; opacity:.4}
+  @keyframes breathe{0%,100%{transform:scale(.94); opacity:.75} 50%{transform:scale(1.06); opacity:1}}
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg); position:relative}
+  .ring-bg{fill:none; stroke:rgba(255,255,255,.08); stroke-width:9}
+  .ring-fg{fill:none; stroke:url(#ringGrad); stroke-width:9; stroke-linecap:round; transition:stroke-dashoffset .25s linear; filter:drop-shadow(0 0 10px rgba(255,92,40,.45))}
+  .t-num{position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(64px,17vw,92px); font-weight:900; letter-spacing:-.04em; font-variant-numeric:tabular-nums}
+  .t-num.urgent{color:var(--accent2); animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
+  .t-round{font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:26px}
   .t-controls{display:flex; gap:10px; margin-top:26px}
-  .t-btn{background:#241F1A; color:#fff; border:1px solid #3A342C; border-radius:14px; padding:14px 22px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit}
-  .t-btn:active{background:#322B23}
+  .t-btn{background:rgba(255,255,255,.05); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:14px 26px; font-size:15px; font-weight:750; cursor:pointer; font-family:inherit; transition:all .18s var(--ease)}
+  .t-btn:hover{background:rgba(255,255,255,.1)}
+  .t-btn:active{transform:scale(.97)}
+
   /* ask */
-  #askOverlay{position:fixed; inset:0; background:var(--paper); z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center}
-  #askOverlay.show{display:flex}
-  .ask-q{font-size:clamp(28px,8vw,40px); font-weight:900; letter-spacing:-.02em; line-height:1.15; margin:0 0 8px; max-width:460px}
-  .ask-sub{font-size:14px; color:var(--muted); margin:0 0 30px; max-width:420px; line-height:1.55}
-  .ask-btns{width:100%; max-width:420px; display:flex; flex-direction:column; gap:12px}
-  .btn-done{background:var(--green); color:#fff; font-size:20px; padding:20px}
-  .btn-more{background:var(--ink); color:#fff; font-size:18px; padding:18px}
-  /* done card */
-  #doneSection{display:none}
+  #askOverlay{position:fixed; inset:0; z-index:60; color:var(--ink);
+    background:radial-gradient(800px 520px at 50% -140px, rgba(255,92,40,.15), rgba(255,92,40,0) 62%), #0C0B09;
+    display:none; flex-direction:column; align-items:center; justify-content:center; padding:26px 24px; text-align:center}
+  #askOverlay.show{display:flex; animation:fadeIn .35s var(--ease) both}
+  .ask-q{font-size:clamp(30px,8.4vw,44px); font-weight:900; letter-spacing:-.025em; line-height:1.12; margin:0 0 12px; max-width:480px}
+  .ask-q .hl{background:linear-gradient(92deg,var(--accent) 10%,var(--accent2) 90%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .ask-sub{font-size:14px; color:var(--muted); margin:0 0 32px; max-width:440px; line-height:1.6; word-break:break-word}
+  .ask-btns{width:100%; max-width:430px; display:flex; flex-direction:column; gap:12px}
+  .btn-done{background:linear-gradient(135deg,#3CBF7C,var(--green)); color:#fff; font-size:20px; padding:20px; box-shadow:0 12px 30px rgba(47,168,102,.3), inset 0 1px 0 rgba(255,255,255,.3)}
+  .btn-more{background:var(--ink); color:#14120F; font-size:18px; padding:18px; box-shadow:0 12px 30px rgba(0,0,0,.4)}
+
+  /* done */
   .done-card{
-    background:var(--ink); color:#fff; border-radius:24px; padding:28px 24px; position:relative; overflow:hidden;
+    position:relative; overflow:hidden; border-radius:26px; padding:30px 26px 26px; color:#fff;
+    background:
+      radial-gradient(420px 300px at 108% -12%, rgba(255,138,61,.85), rgba(255,92,40,.55) 42%, rgba(255,92,40,0) 72%),
+      radial-gradient(500px 380px at -18% 112%, rgba(255,92,40,.16), rgba(255,92,40,0) 60%),
+      linear-gradient(160deg,#1B1813 0%, #100E0B 58%, #0B0A08 100%);
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+    animation:cardIn .55s var(--ease) both;
   }
-  .done-card::after{content:""; position:absolute; right:-50px; top:-50px; width:170px; height:170px; border-radius:50%; background:var(--accent); opacity:.9}
-  .dc-kicker{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#FFB59D; font-weight:800; position:relative; z-index:1}
-  .dc-title{font-size:30px; font-weight:900; letter-spacing:-.02em; margin:10px 0 14px; position:relative; z-index:1; line-height:1.15}
-  .dc-task{font-size:17px; line-height:1.5; color:#EDE6DA; position:relative; z-index:1; word-break:break-word}
-  .dc-meta{display:flex; gap:22px; margin-top:22px; position:relative; z-index:1}
-  .dc-meta div b{display:block; font-size:24px; font-weight:900}
-  .dc-meta div span{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#A79E8F}
-  .dc-foot{margin-top:22px; font-size:12px; color:#A79E8F; position:relative; z-index:1}
-  .share-tip{font-size:13.5px; color:#4A453E; line-height:1.6; margin:16px 2px 0}
+  @keyframes cardIn{from{opacity:0; transform:translateY(18px) scale(.98)} to{opacity:1; transform:none}}
+  .done-card::after{content:"1"; position:absolute; right:-6px; top:-58px; font-size:230px; font-weight:900; line-height:1; color:rgba(255,255,255,.07); letter-spacing:-.05em; pointer-events:none}
+  .dc-top{display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1}
+  .dc-kicker{font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:#FFB59D; font-weight:850}
+  .dc-check{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#3CBF7C,var(--green));display:grid;place-items:center;font-size:19px;font-weight:900;box-shadow:0 8px 20px rgba(47,168,102,.4)}
+  .dc-title{font-size:clamp(30px,7.6vw,38px); font-weight:900; letter-spacing:-.025em; margin:16px 0 14px; position:relative; z-index:1; line-height:1.12}
+  .dc-task{font-size:17px; line-height:1.55; color:#EDE6DA; position:relative; z-index:1; word-break:break-word; font-weight:550}
+  .dc-rule{height:1px; background:linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.04)); margin:24px 0 20px; position:relative; z-index:1}
+  .dc-meta{display:flex; gap:26px; position:relative; z-index:1}
+  .dc-meta div b{display:block; font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+  .dc-meta div span{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#A79E8F; font-weight:700}
+  .dc-foot{margin-top:24px; position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; gap:14px}
+  .dc-brand{font-size:12.5px; color:#CFC7B8; line-height:1.55}
+  .dc-brand b{color:#fff}
+  .dc-url{font-size:11.5px; color:#FFB59D; font-weight:750; letter-spacing:.02em; white-space:nowrap}
+  .cheer{font-size:15px; color:var(--ink-dim); line-height:1.65; margin:18px 2px 0}
+  .cheer .zh{color:var(--muted); font-size:13px}
+  .share-tip{font-size:13.5px; color:var(--muted); line-height:1.65; margin:10px 2px 0}
+
   .toast{
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
-    background:var(--ink); color:#fff; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:600;
-    opacity:0; pointer-events:none; transition:all .25s; z-index:99; max-width:90vw; text-align:center;
+    background:#F5F0E8; color:#14120F; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:650;
+    opacity:0; pointer-events:none; transition:all .25s var(--ease); z-index:99; max-width:90vw; text-align:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
-  footer{font-size:12px; color:var(--muted); text-align:center; padding:18px 20px 26px; line-height:1.7}
-  .history{margin-top:22px}
-  .history h3{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
-  .h-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-bottom:8px; font-size:13.5px}
+  footer{font-size:12px; color:#6E675B; text-align:center; padding:20px 20px 28px; line-height:1.7}
+  .history{margin-top:26px}
+  .history h3{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:800}
+  .h-item{display:flex; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line-soft); border-radius:14px; padding:12px 15px; margin-bottom:8px; font-size:13.5px; color:var(--ink-dim)}
   .h-item .ht{word-break:break-word}
-  .h-item .hm{color:var(--muted); white-space:nowrap; font-size:12px}
-  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+  .h-item .hm{color:var(--muted); white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums}
+
+  @media (max-width:480px){
+    .wrap{padding:16px 16px 36px}
+    .kicker{margin-top:18px}
+    h1{margin:10px 0 12px}
+    .sub{font-size:15px}
+    .sub-zh{margin-bottom:20px}
+    .card{padding:18px}
+    .chip{padding:7px 12px; font-size:12.5px}
+    .btn-primary{padding:16px; font-size:17.5px}
+    .done-card{padding:24px 20px 22px}
+    .dc-meta{gap:20px}
+    .dc-foot{flex-direction:column; align-items:flex-start; gap:6px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>
@@ -124,9 +208,11 @@
     <div class="logo"><span class="dot">1</span> One Thing</div>
     <div class="stats"><b id="statTotal">0</b> done<br><span id="statToday">0 today</span></div>
   </header>
+  <div class="rail" id="rail"><span class="on"></span><span></span><span></span></div>
 
   <!-- STEP 1 -->
-  <main id="step1">
+  <main id="step1" class="active">
+    <p class="kicker">60-second starter</p>
     <h1>Stop planning<br>everything.<br><span class="hl">Start the one thing.</span></h1>
     <p class="sub">You know what to do. You just haven't started. Type the thing you keep avoiding — we shrink it to a first step you can finish in 60 seconds.</p>
     <p class="sub-zh">你不是不知道该做什么，你是迟迟不开始。把拖着的那件事打进来，只做 60 秒。</p>
@@ -134,9 +220,9 @@
     <div class="card">
       <label class="step-label" for="taskInput"><span class="n">1</span> The thing you keep avoiding</label>
       <textarea id="taskInput" rows="2" maxlength="140" placeholder="e.g. Write the report I've been putting off…" autocomplete="off"></textarea>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-        <span class="hint" id="lenHint" style="margin:0;text-align:left"></span>
-        <span class="hint" id="charCount" style="margin:0">0/140</span>
+      <div class="meta-row">
+        <span class="hint" id="lenHint"></span>
+        <span class="hint" id="charCount">0/140</span>
       </div>
       <div class="chips" id="chips">
         <button class="chip" type="button">Finish my homework</button>
@@ -149,7 +235,7 @@
         <button class="chip" type="button">预约看牙</button>
       </div>
       <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds →</button>
-      <p class="hint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
+      <p class="fineprint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
     </div>
 
     <div class="history" id="historyBox" style="display:none">
@@ -160,7 +246,8 @@
 
   <!-- STEP 2 -->
   <main id="step2">
-    <h1 style="margin-top:18px">Your first<br><span class="hl">60 seconds.</span></h1>
+    <p class="kicker">Step 2 · Do only this</p>
+    <h1>Your first<br><span class="hl">60 seconds.</span></h1>
     <p class="sub">Not the whole task. Just this one tiny step.</p>
     <p class="sub-zh">不用做完整件事，只做这一步。</p>
     <div class="card">
@@ -179,20 +266,29 @@
 
   <!-- DONE -->
   <main id="doneSection">
-    <h1 style="margin-top:18px">You started.<br><span class="hl">That's the hard part.</span></h1>
+    <p class="kicker">Step 3 · Done</p>
+    <h1>You started.<br><span class="hl">That's the hard part.</span></h1>
     <p class="sub">Screenshot this card and post it where people can see it. Starting is contagious.</p>
     <p class="sub-zh">截图这张卡，发到评论区报个数。开始，是会传染的。</p>
     <div class="done-card" id="doneCard">
-      <div class="dc-kicker">One Thing · Done</div>
+      <div class="dc-top">
+        <div class="dc-kicker">One Thing · Done</div>
+        <div class="dc-check">✓</div>
+      </div>
       <div class="dc-title">I did the one thing.</div>
       <div class="dc-task" id="dcTask"></div>
+      <div class="dc-rule"></div>
       <div class="dc-meta">
         <div><b id="dcMinutes">1</b><span>× 60 seconds</span></div>
         <div><b id="dcTotal">1</b><span>Total done</span></div>
         <div><b id="dcDate"></b><span>Date</span></div>
       </div>
-      <div class="dc-foot">Stop planning everything. Start the one thing in 60 seconds.</div>
+      <div class="dc-foot">
+        <div class="dc-brand"><b>Stop planning everything.</b><br>Start the one thing in 60 seconds.</div>
+        <div class="dc-url">hihhuhnu.github.io/one-thing</div>
+      </div>
     </div>
+    <p class="cheer" id="cheerLine"></p>
     <p class="share-tip">📸 Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
     <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
     <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
@@ -205,7 +301,16 @@
   <p class="t-task" id="tTask"></p>
   <p class="t-step" id="tStep"></p>
   <div class="ring-wrap">
-    <svg viewBox="0 0 200 200"><circle class="ring-bg" cx="100" cy="100" r="90"></circle><circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90"></circle></svg>
+    <svg viewBox="0 0 200 200">
+      <defs>
+        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FF8A3D"></stop>
+          <stop offset="100%" stop-color="#FF5C28"></stop>
+        </linearGradient>
+      </defs>
+      <circle class="ring-bg" cx="100" cy="100" r="90"></circle>
+      <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90"></circle>
+    </svg>
     <div class="t-num" id="tNum">60</div>
   </div>
   <p class="t-round" id="tRound">Minute 1</p>
@@ -217,7 +322,7 @@
 
 <!-- ASK -->
 <div id="askOverlay" role="dialog" aria-label="Time is up">
-  <p class="ask-q">Time's up.<br>Done — or one more minute?</p>
+  <p class="ask-q">Time's up.<br>Done — or <span class="hl">one more minute?</span></p>
   <p class="ask-sub" id="askSub">做完了，还是再来一分钟？</p>
   <div class="ask-btns">
     <button class="btn btn-done" id="doneBtn">✓ Done · 做完了</button>
@@ -427,6 +532,20 @@
     setTimeout(function(){ t.classList.remove("show"); }, 2400);
   }
 
+  function showSection(id, railIdx){
+    ["step1","step2","doneSection"].forEach(function(s){ $(s).classList.toggle("active", s === id); });
+    var spans = $("rail").children;
+    for (var i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i <= railIdx);
+  }
+
+  var CHEERS = [
+    ["The hardest part was the first minute. You already did it.", "最难的是第一分钟，你已经做完了。"],
+    ["It was never about the whole task. It was about starting.", "从来不是整件事难，是开始难。"],
+    ["One minute of doing beats an hour of planning to do.", "做一分钟，胜过计划一小时。"],
+    ["You don't need more motivation. You needed a smaller first step.", "你缺的不是动力，是一个更小的第一步。"],
+    ["Started is a different country from planning to start. You're in it now.", "「开始了」和「打算开始」是两个世界，你现在在前一个。"]
+  ];
+
   /* ---------- step 1 ---------- */
   var input = $("taskInput"), shrinkBtn = $("shrinkBtn");
   function refreshInputState(){
@@ -456,9 +575,7 @@
     var h = 0; for (var i=0;i<state.task.length;i++) h = (h*31 + state.task.charCodeAt(i)) >>> 0;
     state.seed = h % 3; state.round = 1;
     applyStep();
-    $("step1").style.display = "none";
-    $("doneSection").style.display = "none";
-    $("step2").style.display = "block";
+    showSection("step2", 1);
     window.scrollTo(0,0);
   }
   function applyStep(){
@@ -467,11 +584,11 @@
     $("echoTask").textContent = state.task;
     $("firstStep").textContent = r.step[0];
     $("firstStepZh").textContent = r.step[1];
-    $("whyBox").textContent = "Why this works: " + r.why;
+    $("whyBox").innerHTML = "<b>Why this works:</b> " + escapeHtml(r.why);
   }
   $("anotherStepBtn").addEventListener("click", function(){ state.seed++; applyStep(); });
   $("backBtn").addEventListener("click", function(){
-    $("step2").style.display="none"; $("step1").style.display="block"; refreshInputState(); input.focus();
+    showSection("step1", 0); refreshInputState(); input.focus();
   });
 
   /* ---------- timer ---------- */
@@ -485,6 +602,7 @@
     $("tTask").textContent = state.task;
     $("tStep").textContent = state.step[0];
     $("tRound").textContent = "Minute " + state.round + " · 第 " + state.round + " 分钟";
+    $("timerOverlay").classList.remove("paused");
     $("timerOverlay").classList.add("show");
     $("askOverlay").classList.remove("show");
     drawTimer();
@@ -494,6 +612,7 @@
   }
   function drawTimer(){
     $("tNum").textContent = Math.ceil(state.left);
+    $("tNum").classList.toggle("urgent", state.left <= 10 && state.left > 0);
     ring.style.strokeDashoffset = CIRC * (1 - state.left/60);
   }
   function tick(){
@@ -531,6 +650,7 @@
   $("pauseBtn").addEventListener("click", function(){
     state.paused = !state.paused;
     state._last = Date.now();
+    $("timerOverlay").classList.toggle("paused", state.paused);
     this.textContent = state.paused ? "Resume" : "Pause";
   });
   $("giveUpBtn").addEventListener("click", function(){
@@ -554,20 +674,21 @@
     $("dcMinutes").textContent = state.round;
     $("dcTotal").textContent = data.total;
     $("dcDate").textContent = (d.getMonth()+1) + "/" + d.getDate();
-    $("step2").style.display="none";
-    $("doneSection").style.display="block";
+    var cheer = CHEERS[(data.total - 1) % CHEERS.length];
+    $("cheerLine").innerHTML = escapeHtml(cheer[0]) + '<br><span class="zh">' + escapeHtml(cheer[1]) + '</span>';
+    showSection("doneSection", 2);
     window.scrollTo(0,0);
     loadStats();
   });
   $("againBtn").addEventListener("click", function(){
     input.value = ""; refreshInputState();
-    $("doneSection").style.display="none"; $("step1").style.display="block";
+    showSection("step1", 0);
     input.focus(); window.scrollTo(0,0);
   });
 
   /* ---------- share ---------- */
   function resultText(){
-    return "I did the one thing: “" + state.task + "” — started in " + state.round + " × 60 seconds with One Thing. Stop planning everything. Start the one thing.";
+    return "I did the one thing: “" + state.task + "” — started in " + state.round + " × 60 seconds with One Thing. Stop planning everything. Start the one thing: https://hihhuhnu.github.io/one-thing/";
   }
   $("copyBtn").addEventListener("click", function(){
     var txt = resultText();
@@ -589,26 +710,54 @@
     var W=1080, H=1350;
     var c = document.createElement("canvas"); c.width=W; c.height=H;
     var x = c.getContext("2d");
-    x.fillStyle = "#12100E"; x.fillRect(0,0,W,H);
-    x.fillStyle = "#FF5C28"; x.beginPath(); x.arc(W-60, 60, 260, 0, Math.PI*2); x.fill();
+    // background: deep warm black with a soft orange glow top-right
+    var bg = x.createLinearGradient(0, 0, W*0.4, H);
+    bg.addColorStop(0, "#1B1813"); bg.addColorStop(0.55, "#100E0B"); bg.addColorStop(1, "#0B0A08");
+    x.fillStyle = bg; x.fillRect(0,0,W,H);
+    var glow = x.createRadialGradient(W+40, -60, 40, W+40, -60, 620);
+    glow.addColorStop(0, "rgba(255,138,61,0.9)"); glow.addColorStop(0.45, "rgba(255,92,40,0.5)"); glow.addColorStop(1, "rgba(255,92,40,0)");
+    x.fillStyle = glow; x.fillRect(0,0,W,H);
+    var glow2 = x.createRadialGradient(-120, H+80, 40, -120, H+80, 560);
+    glow2.addColorStop(0, "rgba(255,92,40,0.18)"); glow2.addColorStop(1, "rgba(255,92,40,0)");
+    x.fillStyle = glow2; x.fillRect(0,0,W,H);
+    // watermark "1"
+    x.fillStyle = "rgba(255,255,255,0.06)"; x.font = "900 620px sans-serif"; x.textAlign = "right";
+    x.fillText("1", W+30, 430); x.textAlign = "left";
+    // kicker + check badge
     x.fillStyle = "#FFB59D"; x.font = "800 34px sans-serif";
-    x.fillText("ONE THING · DONE", 80, 150);
-    x.fillStyle = "#FFFFFF"; x.font = "900 92px sans-serif";
-    x.fillText("I did the", 80, 270); x.fillText("one thing.", 80, 380);
+    x.fillText("O N E  T H I N G  ·  D O N E", 80, 150);
+    var chk = x.createLinearGradient(W-190, 60, W-90, 170);
+    chk.addColorStop(0, "#3CBF7C"); chk.addColorStop(1, "#2FA866");
+    x.fillStyle = chk; x.beginPath(); x.arc(W-140, 118, 52, 0, Math.PI*2); x.fill();
+    x.strokeStyle = "#FFFFFF"; x.lineWidth = 11; x.lineCap = "round"; x.lineJoin = "round";
+    x.beginPath(); x.moveTo(W-166, 120); x.lineTo(W-146, 142); x.lineTo(W-112, 96); x.stroke();
+    // title
+    x.fillStyle = "#FFFFFF"; x.font = "900 96px sans-serif";
+    x.fillText("I did the", 80, 290); x.fillText("one thing.", 80, 404);
+    // task
     var taskText = "“" + state.task + "”";
-    var tSize = taskText.length > 90 ? 34 : (taskText.length > 50 ? 40 : 46);
-    x.font = "400 " + tSize + "px sans-serif"; x.fillStyle = "#EDE6DA";
-    wrapText(x, taskText, 80, 500, W-160, Math.round(tSize*1.35));
+    var tSize = taskText.length > 90 ? 36 : (taskText.length > 50 ? 42 : 48);
+    x.font = "500 " + tSize + "px sans-serif"; x.fillStyle = "#EDE6DA";
+    wrapText(x, taskText, 80, 530, W-160, Math.round(tSize*1.4));
+    // rule
+    var rule = x.createLinearGradient(80, 0, W-80, 0);
+    rule.addColorStop(0, "rgba(255,255,255,0.28)"); rule.addColorStop(1, "rgba(255,255,255,0.05)");
+    x.fillStyle = rule; x.fillRect(80, 940, W-160, 2);
+    // meta
     var d = new Date();
-    x.fillStyle = "#FFFFFF"; x.font = "900 84px sans-serif";
-    x.fillText(String(state.round), 80, 1030);
-    x.fillText(String(state.total), 420, 1030);
-    x.fillText((d.getMonth()+1)+"/"+d.getDate(), 760, 1030);
+    x.fillStyle = "#FFFFFF"; x.font = "900 88px sans-serif";
+    x.fillText(String(state.round), 80, 1050);
+    x.fillText(String(state.total), 430, 1050);
+    x.fillText((d.getMonth()+1)+"/"+d.getDate(), 780, 1050);
     x.font = "700 26px sans-serif"; x.fillStyle = "#A79E8F";
-    x.fillText("× 60 SECONDS", 80, 1075); x.fillText("TOTAL DONE", 420, 1075); x.fillText("DATE", 760, 1075);
-    x.font = "400 30px sans-serif"; x.fillStyle = "#A79E8F";
-    x.fillText("Stop planning everything.", 80, 1210);
-    x.fillText("Start the one thing in 60 seconds.", 80, 1255);
+    x.fillText("× 60 SECONDS", 80, 1096); x.fillText("TOTAL DONE", 430, 1096); x.fillText("DATE", 780, 1096);
+    // footer
+    x.font = "700 32px sans-serif"; x.fillStyle = "#FFFFFF";
+    x.fillText("Stop planning everything.", 80, 1216);
+    x.font = "400 30px sans-serif"; x.fillStyle = "#CFC7B8";
+    x.fillText("Start the one thing in 60 seconds.", 80, 1262);
+    x.font = "700 27px sans-serif"; x.fillStyle = "#FFB59D"; x.textAlign = "right";
+    x.fillText("hihhuhnu.github.io/one-thing", W-80, 1262); x.textAlign = "left";
     var a = document.createElement("a");
     a.download = "one-thing-done.png";
     a.href = c.toDataURL("image/png");
