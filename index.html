@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v7-feedback-fix-1214: one-line start prompt + example label (@shaozhuo feedback); v5 real stats + v4 save fix kept -->
+<!-- v8-polish-1215: completion card in Chinese first (GPT done-page review P0), balanced export wrap, bilingual toasts/button; v7 start prompt (@shaozhuo) + v4 save fix (@chris-3) kept -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -161,6 +161,7 @@
   .btn-start:hover::after{left:120%}
   .btn-start:active{transform:scale(.985)}
   .btn-start small{display:block; font-size:12.5px; font-weight:650; color:#7A7264; margin-top:5px; letter-spacing:.05em}
+  .btn-primary small{display:block; font-size:12.5px; font-weight:650; opacity:.82; margin-top:4px; letter-spacing:.05em}
   .row{display:flex; gap:10px; margin-top:12px}
   .row .btn{flex:1}
   .btn-outline{background:rgba(255,255,255,.04); border:1.5px solid var(--line); color:var(--ink); font-size:14px; padding:13px}
@@ -232,7 +233,7 @@
 
   /* done card — poster */
   .done-card{
-    position:relative; overflow:hidden; border-radius:28px; padding:34px 28px 28px; color:#fff;
+    position:relative; overflow:hidden; border-radius:28px; padding:24px 26px 20px; color:#fff;
     background:
       radial-gradient(460px 320px at 108% -12%, rgba(255,138,61,.9), rgba(255,92,40,.55) 42%, rgba(255,92,40,0) 72%),
       radial-gradient(520px 400px at -18% 112%, rgba(255,92,40,.17), rgba(255,92,40,0) 60%),
@@ -248,18 +249,18 @@
   .dc-kicker{font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:#FFB59D; font-weight:850; display:flex; align-items:center; gap:9px}
   .dc-kicker::before{content:""; width:26px; height:1.5px; background:linear-gradient(90deg,var(--accent2),transparent)}
   .dc-check{width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,#3CBF7C,var(--green));display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(47,168,102,.45), inset 0 1px 0 rgba(255,255,255,.35)}
-  .dc-title{font-size:clamp(24px,5.6vw,30px); font-weight:850; letter-spacing:-.02em; margin:22px 0 10px; position:relative; z-index:1; line-height:1.12; color:#D8D0BF}
-  .dc-task{font-family:Georgia,"Times New Roman","Songti SC","STSong",serif; font-style:italic; font-size:clamp(26px,6.4vw,34px); line-height:1.4; color:#FFF8EC; position:relative; z-index:1; word-break:break-word; font-weight:600; text-align:center; padding:8px 4px 2px; text-shadow:0 2px 22px rgba(255,138,61,.16)}
-  .dc-task::before{content:""; display:block; width:44px; height:2px; margin:0 auto 16px; background:linear-gradient(90deg, transparent, var(--accent2), transparent)}
+  .dc-title{font-size:clamp(24px,5.6vw,30px); font-weight:850; letter-spacing:-.02em; margin:14px 0 8px; position:relative; z-index:1; line-height:1.12; color:#D8D0BF}
+  .dc-task{text-wrap:balance; overflow-wrap:anywhere; font-family:Georgia,"Times New Roman","Songti SC","STSong",serif; font-style:italic; font-size:clamp(26px,6.4vw,34px); line-height:1.4; color:#FFF8EC; position:relative; z-index:1; word-break:break-word; font-weight:600; text-align:center; padding:8px 4px 2px; text-shadow:0 2px 22px rgba(255,138,61,.16)}
+  .dc-task::before{content:""; display:block; width:44px; height:2px; margin:0 auto 10px; background:linear-gradient(90deg, transparent, var(--accent2), transparent)}
   .dc-sheen{position:absolute; top:-20%; bottom:-20%; left:-40%; width:32%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent); transform:skewX(-20deg); pointer-events:none; z-index:2; animation:dcSheen .95s .35s cubic-bezier(.22,1,.36,1) both}
   @keyframes dcSheen{to{left:125%}}
   .dc-demo-tag{position:relative; z-index:1; margin-top:14px}
-  .dc-rule{height:1px; background:linear-gradient(90deg, rgba(255,255,255,.26), rgba(255,255,255,.04)); margin:26px 0 22px; position:relative; z-index:1}
+  .dc-rule{height:1px; background:linear-gradient(90deg, rgba(255,255,255,.26), rgba(255,255,255,.04)); margin:18px 0 16px; position:relative; z-index:1}
   .dc-meta{display:flex; gap:30px; position:relative; z-index:1}
-  .dc-meta div b{display:block; font-size:34px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.025em; line-height:1.05}
+  .dc-meta div b{display:block; font-size:30px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.025em; line-height:1.05}
   .dc-meta div:first-child b{color:var(--accent2)}
   .dc-meta div span{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#A79E8F; font-weight:700}
-  .dc-foot{margin-top:26px; position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; gap:14px}
+  .dc-foot{margin-top:18px; position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end; gap:14px}
   .dc-brand{font-size:12.5px; color:#CFC7B8; line-height:1.55}
   .dc-brand b{color:#fff}
   .dc-url{font-size:11.5px; color:#FFB59D; font-weight:750; letter-spacing:.02em; white-space:nowrap; border:1px solid rgba(255,181,157,.3); border-radius:999px; padding:5px 11px; background:rgba(255,92,40,.08)}
@@ -337,6 +338,10 @@
     .op-col .history{margin-top:22px}
     #step2, #doneSection{max-width:680px; margin:0 auto; width:100%}
     #step2 .display, #doneSection .display{margin-top:26px}
+    #doneSection .display{font-size:clamp(30px,4.6vw,38px); margin-top:8px; margin-bottom:8px}
+    #doneSection .sub{margin-bottom:2px}
+    #doneSection .sub-zh{margin-bottom:10px}
+    #saveCardBtn{margin-top:12px}
   }
 
   @media (max-width:480px){
@@ -344,7 +349,9 @@
     header{margin-bottom:6px}
     .rail{margin:10px 0 2px}
     .rail-seg .rlab{font-size:8.5px; letter-spacing:.07em; margin-top:6px}
-    .display{margin:14px 0 10px; font-size:38px; line-height:1.05}
+    .display{margin:8px 0 8px; font-size:36px; line-height:1.05}
+    .card{padding:15px}
+    .start-hint{margin-bottom:8px}
     .gridlay{opacity:.25}
     .sub{font-size:14.5px; line-height:1.5; margin-bottom:4px}
     .sub-full{display:none}
@@ -405,7 +412,7 @@
     <div class="card enter enter-3">
       <label class="step-label" for="taskInput"><span class="n">1</span> Type one thing you're avoiding</label>
       <p class="start-hint"><b>Start here:</b> type it in your own words — or tap an example below to begin in one tap.<span class="zh">从这里开始：用自己的话打进来，或点下面的例子，一点就开始。</span></p>
-      <textarea id="taskInput" name="task" rows="2" maxlength="140" placeholder="e.g. Write the report I've been putting off…" autocomplete="off"></textarea>
+      <textarea id="taskInput" name="task" rows="2" maxlength="140" placeholder="例如：把拖了很久的周报写完… e.g. Write the report" autocomplete="off"></textarea>
       <div class="meta-row">
         <span class="hint" id="lenHint"></span>
         <span class="hint" id="charCount">0/140</span>
@@ -424,7 +431,7 @@
         </span>
         <button class="chip-more-btn" type="button" id="chipsMoreBtn" aria-expanded="false">More ideas · 更多</button>
       </div>
-      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds →</button>
+      <button class="btn btn-primary" id="shrinkBtn" disabled>Shrink it to 60 seconds<small>缩成 60 秒的第一步</small></button>
       <button class="demo-link" type="button" id="demoBtn">Try a 15-second demo · 15 秒快速体验</button>
       <p class="fineprint">No account. No list. Just one thing.<br>不用注册，不用列清单，只做一件。</p>
     </div>
@@ -478,19 +485,21 @@
         <div class="dc-check" aria-hidden="true">✓</div>
       </div>
       <div class="dc-task" id="dcTask"></div>
-      <div class="dc-title">I did the one thing.</div>
+      <div class="dc-title">我做完了这一件。</div>
       <p class="dc-demo-tag" id="dcDemoTag" style="display:none"><span class="demo-tag">Demo · Not counted</span></p>
       <div class="dc-rule"></div>
       <div class="dc-meta">
-        <div><b id="dcMinutes">1</b><span id="dcMinutesLab">× 60 seconds</span></div>
-        <div><b id="dcTotal">1</b><span>Total done</span></div>
-        <div><b id="dcDate"></b><span>Date</span></div>
+        <div><b id="dcMinutes">1</b><span id="dcMinutesLab">个 60 秒回合</span></div>
+        <div><b id="dcTotal">1</b><span>累计完成</span></div>
+        <div><b id="dcDate"></b><span>日期</span></div>
       </div>
       <div class="dc-foot">
-        <div class="dc-brand"><b>Stop planning.</b><br>Start the one thing in 60 seconds.</div>
+        <div class="dc-brand"><b>别再计划了。</b><br>60 秒，开始做这一件。</div>
         <div class="dc-url" translate="no">hihhuhnu.github.io/one-thing</div>
       </div>
     </div>
+    <button class="btn btn-primary" id="saveCardBtn">保存完成卡图片</button>
+    <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">复制我的报数文案</button>
     <p class="saved-line" id="savedLine" role="status"><span class="tick" aria-hidden="true">✓</span><span id="savedLineText">Saved on this device — it's in your done list below.<br><span class="zh">已保存在这台设备上，就在下面的完成列表里。</span></span></p>
     <p class="cheer" id="cheerLine"></p>
     <div class="done-history" id="doneHistoryBox" style="display:none">
@@ -502,8 +511,6 @@
       <div id="wallList"></div>
     </div>
     <p class="share-tip">Screenshot the card above, or save it as an image. Then tell one person what you started.<br>截图上面的卡，或存成图片，然后告诉一个人你开始了什么。</p>
-    <button class="btn btn-primary" id="saveCardBtn">Save card as image</button>
-    <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">Copy my result text</button>
     <button class="btn btn-ghost" id="againBtn">Do another one thing</button>
   </main>
 </div>
@@ -573,7 +580,7 @@
          ["Do 10 jumping jacks right where you are. That's it.","就在原地做 10 个开合跳。就这些。"],
          ["Walk out the door and to the nearest corner, then back. One minute.","走出门，到最近的路口再回来。一分钟。"]],
       w:"You don't need motivation to exercise. You need 60 seconds of movement. Motion creates motivation." },
-    { id:"cleaning", k:["clean","tidy","organize","room","desk","wash","laundry","cook","打扫","整理","收拾","洗衣服","房间","桌子","做饭","洗碗","倒垃圾","拖地","晾衣服","厨房","收拾房间","收拾屋子","整理房间","断舍离","收拾东西","刷碗","叠衣服","收衣服","扫地","擦桌子","整理衣柜"],
+    { id:"cleaning", k:["clean","tidy","organize","room","desk","wash","laundry","cook","打扫","整理","收拾","洗衣服","房间","桌子","做饭","做晚饭","晚饭","午饭","早饭","做菜","煮饭","洗碗","倒垃圾","拖地","晾衣服","厨房","收拾房间","收拾屋子","整理房间","断舍离","收拾东西","刷碗","叠衣服","收衣服","扫地","擦桌子","整理衣柜"],
       s:[["Pick up exactly 5 things and put them where they belong.","只拿 5 样东西，放回它们该在的地方。"],
          ["Clear one small square of the desk. Only that square.","清出一小块桌面。只清那一块。"],
          ["Take out one bag of trash. One bag, then stop if you want.","拎一袋垃圾出去。一袋，想停就停。"],
@@ -651,12 +658,12 @@
          ["Turn on Do Not Disturb for the next hour. One tap.","打开接下来一小时的勿扰模式。点一下就行。"],
          ["Set tonight's alarm 15 minutes earlier. Just set it.","把今晚的闹钟提前 15 分钟。先设好。"]],
       w:"You can't out-willpower a phone in your hand. Moving it one room away does the work for you." },
-    { id:"travel", k:["trip","travel","flight","hotel","ticket","pack","订票","机票","酒店","行李","出行","旅游","火车票","旅行","订酒店","买票","订机票","订火车票","出去玩","去旅游","订民宿"],
+    { id:"travel", k:["trip","travel","flight","hotel","ticket","pack","订票","机票","酒店","行李","出行","旅游","火车票","旅行","订酒店","买票","订机票","订火车票","订去","车票","高铁","动车","出去玩","去旅游","订民宿"],
       s:[["Open the booking app and search your dates. Search only.","打开订票 App，搜你的日期。只搜，不订。"],
          ["Put one thing in the bag: charger, or ID. One thing.","往包里放一样东西：充电器，或证件。只放一样。"],
          ["Write the departure date at the top of your notes.","把出发日期写在备忘录最上面。"]],
       w:"Trips feel like twenty decisions. A search with real dates collapses them into one." },
-    { id:"shopping", k:["buy","shop","order","return","购物","下单","退货","快递","采购","买东西","买个","买点","买菜","买礼物","买衣服","买鞋","买书","买手机","买电脑","取快递","寄快递","退换货"],
+    { id:"shopping", k:["buy","shop","order","return","购物","下单","退货","快递","采购","买东西","买个","买点","买菜","买礼物","买衣服","买鞋","跑鞋","买双","买一双","鞋子","买书","买手机","买电脑","取快递","寄快递","退换货"],
       s:[["Write the exact item name in your notes. Exact, not 'something'.","把要买的东西写确切：具体名字，不是「某个东西」。"],
          ["Open the store page and look at the price. Look only.","打开商品页，看一眼价格。只看。"],
          ["Find the receipt or order number. Just locate it.","找出小票或订单号。先找到它。"]],
@@ -993,14 +1000,14 @@
     disarmStop();
     clearInterval(state.timerId);
     $("timerOverlay").classList.remove("show");
-    toast("Stopped. The step is still here when you're ready.");
+    toast("Stopped. The step is still here when you're ready. · 停下了，第一步还在，准备好再来。");
   });
 
   /* ---------- ask ---------- */
   $("moreBtn").addEventListener("click", function(){ state.round++; startTimer(); });
   $("notYetBtn").addEventListener("click", function(){
     $("askOverlay").classList.remove("show");
-    toast("No pressure. Start again when ready.");
+    toast("No pressure. Start again when ready. · 没关系，准备好再开始。");
   });
   $("finishEarlyBtn").addEventListener("click", function(){
     clearInterval(state.timerId);
@@ -1012,9 +1019,9 @@
     completeOneThing();
   });
   function completeOneThing(){
-    var d = new Date();
+    var d = new Date(); state.completedAt = d;
     $("dcTask").textContent = "“" + state.task + "”";
-    $("dcDate").textContent = new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d);
+    $("dcDate").textContent = new Intl.DateTimeFormat("zh-CN", {month:"long", day:"numeric"}).format(d);
     if (state.demo){
       // Demo: show the card only. No localStorage write, no server report, no counting.
       $("dcMinutes").textContent = "15";
@@ -1033,7 +1040,7 @@
     var data = saveCompletion();
     state.total = data.total;
     $("dcMinutes").textContent = state.round;
-    $("dcMinutesLab").textContent = "× 60 seconds";
+    $("dcMinutesLab").textContent = "个 60 秒回合";
     $("dcTotal").textContent = data.total;
     $("dcDemoTag").style.display = "none";
     var cheer = CHEERS[(data.total - 1) % CHEERS.length];
@@ -1062,7 +1069,7 @@
   /* ---------- share ---------- */
   function resultText(){
     if (state.demo) return "I just tried the 15-second demo of One Thing — it shrinks the thing you keep avoiding into a 60-second first step. Try yours: https://hihhuhnu.github.io/one-thing/";
-    return "I did the one thing: “" + state.task + "” — started in " + state.round + " × 60 seconds with One Thing. Stop planning everything. Start the one thing: https://hihhuhnu.github.io/one-thing/";
+    return "我做完了这一件：「" + state.task + "」— 用了 " + state.round + " 个 60 秒回合。用 One Thing 开始的：https://hihhuhnu.github.io/one-thing/";
   }
   $("copyBtn").addEventListener("click", function(){
     var txt = resultText();
@@ -1073,11 +1080,11 @@
         document.body.appendChild(ta); ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        toast("Copied. Paste it anywhere.");
-      }catch(e){ toast("Long-press the card to screenshot it instead."); }
+        toast("Copied. Paste it anywhere. · 已复制，粘到评论区就行。");
+      }catch(e){ toast("Long-press the card to screenshot it instead. · 复制不了就长按卡片截图。"); }
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ toast("Copied. Paste it anywhere."); }, fallbackCopy);
+      navigator.clipboard.writeText(txt).then(function(){ toast("Copied. Paste it anywhere. · 已复制，粘到评论区就行。"); }, fallbackCopy);
     } else { fallbackCopy(); }
   });
   $("saveCardBtn").addEventListener("click", function(){
@@ -1112,7 +1119,7 @@
     x.beginPath(); x.moveTo(W-166, 120); x.lineTo(W-146, 142); x.lineTo(W-112, 96); x.stroke();
     // title
     x.fillStyle = "#D8D0BF"; x.font = "850 64px sans-serif";
-    x.fillText("I did the one thing.", 80, 300);
+    x.fillText("我做完了这一件。", 80, 300);
     if (state.demo){
       x.fillStyle = "#FFC9B3"; x.font = "850 30px sans-serif";
       x.fillText("D E M O  ·  N O T  C O U N T E D", 80, 352);
@@ -1136,19 +1143,22 @@
     rule.addColorStop(0, "rgba(255,255,255,0.28)"); rule.addColorStop(1, "rgba(255,255,255,0.05)");
     x.fillStyle = rule; x.fillRect(80, 940, W-160, 2);
     // meta (actual values; demo shows 15-second demo, total unchanged)
-    var d = new Date();
+    var d = state.completedAt || new Date();
     x.fillStyle = "#FF8A3D"; x.font = "900 104px sans-serif";
     x.fillText(state.demo ? "15" : String(state.round), 80, 1058);
     x.fillStyle = "#FFFFFF"; x.font = "900 88px sans-serif";
     x.fillText(String(state.total), 430, 1050);
-    x.fillText(new Intl.DateTimeFormat("en-US", {month:"numeric", day:"numeric"}).format(d), 780, 1050);
+    var dateTxt = new Intl.DateTimeFormat("zh-CN", {month:"long", day:"numeric"}).format(d);
+    var dSize = 88; x.font = "900 " + dSize + "px sans-serif";
+    while (x.measureText(dateTxt).width > 225 && dSize > 40){ dSize -= 6; x.font = "900 " + dSize + "px sans-serif"; }
+    x.fillText(dateTxt, 780, 1050);
     x.font = "700 26px sans-serif"; x.fillStyle = "#A79E8F";
-    x.fillText(state.demo ? "SECOND DEMO" : "× 60 SECONDS", 80, 1096); x.fillText("TOTAL DONE", 430, 1096); x.fillText("DATE", 780, 1096);
+    x.fillText(state.demo ? "SECOND DEMO" : "个 60 秒回合", 80, 1096); x.fillText("累计完成", 430, 1096); x.fillText("日期", 780, 1096);
     // footer
     x.font = "700 32px sans-serif"; x.fillStyle = "#FFFFFF";
-    x.fillText("Stop planning.", 80, 1216);
+    x.fillText("别再计划了。", 80, 1216);
     x.font = "400 30px sans-serif"; x.fillStyle = "#CFC7B8";
-    x.fillText("Start the one thing in 60 seconds.", 80, 1262);
+    x.fillText("60 秒，开始做这一件。", 80, 1262);
     x.font = "700 27px sans-serif"; x.textAlign = "right";
     var urlTxt = "hihhuhnu.github.io/one-thing";
     var uw = x.measureText(urlTxt).width;
@@ -1162,20 +1172,32 @@
     a.download = "one-thing-done.png";
     a.href = c.toDataURL("image/png");
     a.click();
-    toast("Card saved. Post it where people will see it.");
+    toast("Card saved. Post it where people will see it. · 卡片已保存，发到评论区报个数。");
   });
   function wrapLines(x, text, maxW){
-    var chars = text.split(""), line = "", out = [];
-    for (var i=0;i<chars.length;i++){
-      var test = line + chars[i];
-      if (x.measureText(test).width > maxW && line){
-        out.push(line); line = chars[i];
-        if (out.length >= 5){ line = line.slice(0, Math.max(1, line.length-1)) + "…"; break; }
-      }
-      else line = test;
+    // Tokenize: latin words stay whole, CJK chars break anywhere.
+    var tokens = text.match(/[A-Za-z0-9'’\-]+|\s+|./g) || [];
+    var lines = [], line = "";
+    function pushLine(){ if (line.trim()) lines.push(line.trim()); line = ""; }
+    for (var i=0;i<tokens.length;i++){
+      var test = line + tokens[i];
+      if (x.measureText(test).width > maxW && line.trim()){
+        pushLine(); line = tokens[i];
+        if (lines.length >= 5){ line = line.slice(0, Math.max(1, line.length-1)) + "…"; pushLine(); return lines; }
+      } else line = test;
     }
-    if (line) out.push(line);
-    return out;
+    pushLine();
+    // Rebalance: never leave a widow word alone on the last line.
+    while (lines.length > 1){
+      var last = lines[lines.length-1], prev = lines[lines.length-2];
+      if (x.measureText(last).width > maxW * 0.34) break;
+      var m = prev.match(/^(.*?)(\s*\S+)\s*$/);
+      if (!m || !m[1].trim()) break;
+      var moved = (m[2].trim() + (/[A-Za-z0-9]$/.test(m[2].trim()) ? " " : "") + last).trim();
+      if (x.measureText(moved).width > maxW) break;
+      lines[lines.length-2] = m[1].trim(); lines[lines.length-1] = moved;
+    }
+    return lines;
   }
 
   /* ---------- live stats (real, anonymous; hidden when API is down) ---------- */
