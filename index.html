@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v8-polish-1215: completion card in Chinese first (GPT done-page review P0), balanced export wrap, bilingual toasts/button; v7 start prompt (@shaozhuo) + v4 save fix (@chris-3) kept -->
+<!-- v9-iteration-1216: short address onething.pp.ua everywhere (HTTPS verified 200; Dec 13-14 distribution lesson: comment links not tappable, 28-char address too long to type); Chinese example chips first (real traffic is Douyin/Kuaishou viewers; @shaozhuo first-step clarity + EP15 817 plays 0 starts); explicit two-step report-back guide on done page (Kuaishou intent user never reported back); list tasks keep their keyword — new list rule so 整理圣诞贺卡名单 starts from the first name, not five random objects (@oned, V8 feedback); short desktop windows keep the input in the first screen (@emeraldpop15035, V8 feedback). v8/v7/v4 fixes kept -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -328,9 +328,9 @@
   .sub-short{display:none}
   .zh-short{display:none}
   @media (min-width:1024px){
-    .wrap{max-width:1120px; padding:26px 28px calc(48px + env(safe-area-inset-bottom))}
-    .split{display:grid; grid-template-columns:42fr 58fr; gap:54px; align-items:start; margin-top:10px}
-    .brand-col{padding-top:26px}
+    .wrap{max-width:1120px; padding:14px 28px calc(48px + env(safe-area-inset-bottom))}
+    .split{display:grid; grid-template-columns:42fr 58fr; gap:54px; align-items:start; margin-top:2px}
+    .brand-col{padding-top:10px}
     .brand-col .display{font-size:clamp(40px,3.4vw,46px); margin:18px 0 18px; letter-spacing:-.032em}
     .brand-col .ghost60{font-size:172px; top:64px; right:-42px}
     .brand-col .sub{font-size:17.5px; max-width:440px}
@@ -342,6 +342,17 @@
     #doneSection .sub{margin-bottom:2px}
     #doneSection .sub-zh{margin-bottom:10px}
     #saveCardBtn{margin-top:12px}
+  }
+  /* short desktop windows: keep the input and its button in the first screen (@emeraldpop15035: input sat below the fold) */
+  @media (min-width:1024px) and (max-height:880px){
+    .brand-col .display{font-size:38px; margin:10px 0 12px}
+    .brand-col .sub{font-size:15.5px}
+    .promise{margin:12px 0 2px}
+    .op-col .card{padding:20px 24px}
+    .op-col textarea{padding:12px 15px; font-size:16.5px}
+    .op-col .chips{margin-top:10px}
+    .op-col .chip{padding:8px 13px; min-height:40px}
+    .op-col .demo-link{margin-top:10px; padding:10px}
   }
 
   @media (max-width:480px){
@@ -411,7 +422,7 @@
     <div class="op-col">
     <div class="card enter enter-3">
       <label class="step-label" for="taskInput"><span class="n">1</span> Type one thing you're avoiding</label>
-      <p class="start-hint"><b>Start here:</b> type it in your own words — or tap an example below to begin in one tap.<span class="zh">从这里开始：用自己的话打进来，或点下面的例子，一点就开始。</span></p>
+      <p class="start-hint"><b>Start here:</b> type it in your own words — or tap an example below to begin in one tap.<span class="zh">从这里开始：用自己的话打进来，或点下面的例子，不用打字，一点就开始。</span></p>
       <textarea id="taskInput" name="task" rows="2" maxlength="140" placeholder="例如：把拖了很久的周报写完… e.g. Write the report" autocomplete="off"></textarea>
       <div class="meta-row">
         <span class="hint" id="lenHint"></span>
@@ -419,15 +430,16 @@
       </div>
       <p class="form-guide">Examples — tap one and you're already moving.<span class="zh">例子：点一个，就已经开始了。</span></p>
       <div class="chips" id="chips">
+        <button class="chip" type="button">写完那篇拖了很久的稿子</button>
+        <button class="chip" type="button">给朋友道个歉</button>
+        <button class="chip" type="button">回复拖了很久的消息</button>
+        <button class="chip" type="button">预约看牙</button>
+        <span class="chips-more" id="chipsMore">
         <button class="chip" type="button">Finish my homework</button>
         <button class="chip" type="button">Clean my desk</button>
         <button class="chip" type="button">Reply to that email</button>
         <button class="chip" type="button">Go for a run</button>
-        <span class="chips-more" id="chipsMore">
-        <button class="chip" type="button">写完那篇拖了很久的稿子</button>
-        <button class="chip" type="button">给朋友道个歉</button>
         <button class="chip" type="button">开始记账存钱</button>
-        <button class="chip" type="button">预约看牙</button>
         </span>
         <button class="chip-more-btn" type="button" id="chipsMoreBtn" aria-expanded="false">More ideas · 更多</button>
       </div>
@@ -495,11 +507,12 @@
       </div>
       <div class="dc-foot">
         <div class="dc-brand"><b>别再计划了。</b><br>60 秒，开始做这一件。</div>
-        <div class="dc-url" translate="no">hihhuhnu.github.io/one-thing</div>
+        <div class="dc-url" translate="no">onething.pp.ua</div>
       </div>
     </div>
-    <button class="btn btn-primary" id="saveCardBtn">保存完成卡图片</button>
-    <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">复制我的报数文案</button>
+    <p class="report-guide" style="margin:16px 0 0; font-size:14px; line-height:1.6; color:var(--ink-dim); text-align:center">报数就两步：<b>① 存卡图或复制文案　② 发回视频评论区</b><br><span style="font-size:12.5px; color:var(--muted)">Report back in two steps: save or copy, then post it in the video comments.</span></p>
+    <button class="btn btn-primary" id="saveCardBtn" style="margin-top:12px">保存完成卡图片</button>
+    <button class="btn btn-outline" id="copyBtn" style="margin-top:10px">复制报数文案（粘到评论区）</button>
     <p class="saved-line" id="savedLine" role="status"><span class="tick" aria-hidden="true">✓</span><span id="savedLineText">Saved on this device — it's in your done list below.<br><span class="zh">已保存在这台设备上，就在下面的完成列表里。</span></span></p>
     <p class="cheer" id="cheerLine"></p>
     <div class="done-history" id="doneHistoryBox" style="display:none">
@@ -580,6 +593,11 @@
          ["Do 10 jumping jacks right where you are. That's it.","就在原地做 10 个开合跳。就这些。"],
          ["Walk out the door and to the nearest corner, then back. One minute.","走出门，到最近的路口再回来。一分钟。"]],
       w:"You don't need motivation to exercise. You need 60 seconds of movement. Motion creates motivation." },
+    { id:"list", k:["checklist","list","名单","清单","列表","名录","贺卡","贺卡名单","整理名单","礼物清单","购物清单","待办清单"],
+      s:[["Open the list and read only the first name. Just one name.","打开名单，只看第一个名字。就一个名字。"],
+         ["Write down the first three names. Stop at three.","写下前三个名字。写到三个就停。"],
+         ["Pick the easiest name on the list and do only that one.","挑名单里最容易的那个，只做那一个。"]],
+      w:"A list feels endless. One name is a start you can finish in 60 seconds." },
     { id:"cleaning", k:["clean","tidy","organize","room","desk","wash","laundry","cook","打扫","整理","收拾","洗衣服","房间","桌子","做饭","做晚饭","晚饭","午饭","早饭","做菜","煮饭","洗碗","倒垃圾","拖地","晾衣服","厨房","收拾房间","收拾屋子","整理房间","断舍离","收拾东西","刷碗","叠衣服","收衣服","扫地","擦桌子","整理衣柜"],
       s:[["Pick up exactly 5 things and put them where they belong.","只拿 5 样东西，放回它们该在的地方。"],
          ["Clear one small square of the desk. Only that square.","清出一小块桌面。只清那一块。"],
@@ -1068,8 +1086,8 @@
 
   /* ---------- share ---------- */
   function resultText(){
-    if (state.demo) return "I just tried the 15-second demo of One Thing — it shrinks the thing you keep avoiding into a 60-second first step. Try yours: https://hihhuhnu.github.io/one-thing/";
-    return "我做完了这一件：「" + state.task + "」— 用了 " + state.round + " 个 60 秒回合。用 One Thing 开始的：https://hihhuhnu.github.io/one-thing/";
+    if (state.demo) return "I just tried the 15-second demo of One Thing — it shrinks the thing you keep avoiding into a 60-second first step. Try yours: https://onething.pp.ua/";
+    return "我做完了这一件：「" + state.task + "」— 用了 " + state.round + " 个 60 秒回合。用 One Thing 开始的：https://onething.pp.ua/";
   }
   $("copyBtn").addEventListener("click", function(){
     var txt = resultText();
@@ -1160,7 +1178,7 @@
     x.font = "400 30px sans-serif"; x.fillStyle = "#CFC7B8";
     x.fillText("60 秒，开始做这一件。", 80, 1262);
     x.font = "700 27px sans-serif"; x.textAlign = "right";
-    var urlTxt = "hihhuhnu.github.io/one-thing";
+    var urlTxt = "onething.pp.ua";
     var uw = x.measureText(urlTxt).width;
     x.strokeStyle = "rgba(255,181,157,0.4)"; x.lineWidth = 2;
     x.beginPath();
@@ -1206,7 +1224,7 @@
   var API_BASE = "https://one-thing-api.gongbenwucang507.workers.dev";
   var CATEGORY_LABELS = {
     "writing":["Writing","写作"], "study":["Studying","学习"], "exercise":["Movement","动起来"],
-    "cleaning":["Cleaning up","清洁家务"], "messaging":["A message","消息联系"], "coding":["Coding","代码开发"],
+    "cleaning":["Cleaning up","清洁家务"], "list":["A list","名单清单"], "messaging":["A message","消息联系"], "coding":["Coding","代码开发"],
     "publishing":["Publishing","发布"], "social":["A social step","社交"], "work-report":["Work report","工作汇报"],
     "design":["Design","设计"], "reading":["Reading","阅读"], "saving":["Saving money","存钱记账"],
     "admin":["Bills & forms","账务行政"], "planning":["Planning","计划准备"], "wake-up":["Getting up","起床作息"],
