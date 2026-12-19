@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v9-iteration-1216: short address onething.pp.ua everywhere (HTTPS verified 200; Dec 13-14 distribution lesson: comment links not tappable, 28-char address too long to type); Chinese example chips first (real traffic is Douyin/Kuaishou viewers; @shaozhuo first-step clarity + EP15 817 plays 0 starts); explicit two-step report-back guide on done page (Kuaishou intent user never reported back); list tasks keep their keyword — new list rule so 整理圣诞贺卡名单 starts from the first name, not five random objects (@oned, V8 feedback); short desktop windows keep the input in the first screen (@emeraldpop15035, V8 feedback). v8/v7/v4 fixes kept -->
+<!-- v10-candidate-1219 (prepared 2026-12-19, NOT shipped — awaiting creator go-ahead): completion reporting via sendBeacon (text/plain simple request, no CORS preflight) so completions record even before the Worker allowlist fix deploys (@era V9 feedback, Dec 18: CORS errors on /api/stats + /api/complete — Worker allowed only the old github.io origin after the Dec 15 move to onething.pp.ua); new ask-help rule — tasks about asking someone else to fix/handle something start with a photo + message step, not a DIY tool step (@era: landlord fixes the tap, not me); first four example chips bilingual with data-task (@era: examples were Chinese-only for English testers). v9 fixes kept -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -430,10 +430,10 @@
       </div>
       <p class="form-guide">Examples — tap one and you're already moving.<span class="zh">例子：点一个，就已经开始了。</span></p>
       <div class="chips" id="chips">
-        <button class="chip" type="button">写完那篇拖了很久的稿子</button>
-        <button class="chip" type="button">给朋友道个歉</button>
-        <button class="chip" type="button">回复拖了很久的消息</button>
-        <button class="chip" type="button">预约看牙</button>
+        <button class="chip" type="button" data-task="写完那篇拖了很久的稿子">写完那篇拖了很久的稿子 · Finish that draft</button>
+        <button class="chip" type="button" data-task="给朋友道个歉">给朋友道个歉 · Apologize to a friend</button>
+        <button class="chip" type="button" data-task="回复拖了很久的消息">回复拖了很久的消息 · Reply to that message</button>
+        <button class="chip" type="button" data-task="预约看牙">预约看牙 · Book the dentist</button>
         <span class="chips-more" id="chipsMore">
         <button class="chip" type="button">Finish my homework</button>
         <button class="chip" type="button">Clean my desk</button>
@@ -686,6 +686,11 @@
          ["Open the store page and look at the price. Look only.","打开商品页，看一眼价格。只看。"],
          ["Find the receipt or order number. Just locate it.","找出小票或订单号。先找到它。"]],
       w:"Vague shopping lists never finish. One exact item name turns browsing into buying." },
+    { id:"ask-help", k:["landlord","ask my","ask the","ask someone","get someone","have someone","ask for help","找房东","房东修","房东","报修","找物业","报物业","物业","叫师傅","找师傅","维修师傅","找人修","请人修","请人","找人","帮忙修","求助"],
+      s:[["Take a photo of it. A photo makes asking for help easy.","给它拍张照。有照片，求助就容易了。"],
+         ["Send the photo with one sentence: what it is, since when. Just send.","把照片发过去，加一句话：什么坏了、从什么时候开始。只发送。"],
+         ["Write the message you will send — one sentence, no polishing.","把要发的话写出来：一句话，不用润色。"]],
+      w:"Asking feels bigger than it is. A photo plus one sentence turns a favor into a 60-second send." },
     { id:"repair", k:["fix","repair","broken","修理","维修","坏了","修好","漏水","换灯泡","修东西","修一下","修车","修电脑","修手机","修空调","修一修","坏掉","不好使","修水管","修马桶"],
       s:[["Look at the broken thing for 10 seconds. Name what's wrong.","盯着坏掉的东西看 10 秒，说出它哪里坏了。"],
          ["Find the one tool it needs and put it beside it.","找出它需要的那件工具，放在它旁边。"],
@@ -858,7 +863,7 @@
   });
   $("chips").addEventListener("click", function(e){
     if (e.target.classList.contains("chip")){
-      input.value = e.target.textContent.trim();
+      input.value = (e.target.dataset.task || e.target.textContent).trim();
       shrinkBtn.disabled = false;
       goStep2();
     }
@@ -1229,7 +1234,7 @@
     "design":["Design","设计"], "reading":["Reading","阅读"], "saving":["Saving money","存钱记账"],
     "admin":["Bills & forms","账务行政"], "planning":["Planning","计划准备"], "wake-up":["Getting up","起床作息"],
     "job":["Job hunt","求职"], "health":["Health","健康就医"], "habits":["A habit","习惯"],
-    "travel":["Travel","出行"], "shopping":["Shopping","购物"], "repair":["A repair","修理"],
+    "travel":["Travel","出行"], "shopping":["Shopping","购物"], "repair":["A repair","修理"], "ask-help":["Asking for help","找人帮忙"],
     "language":["Language practice","语言练习"], "generic":["One thing","一件事"]
   };
   function apiFetch(path, opts, timeoutMs){
@@ -1283,11 +1288,24 @@
     apiFetch("/api/stats", {}, 2000).then(renderLive, hideLive);
   }
   function reportCompletion(){
-    apiFetch("/api/complete", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category: state.category || "generic", minutes: state.round })
-    }, 3000).then(fetchStats, function(){ /* silent: local save already done */ });
+    // sendBeacon with a text/plain Blob is a CORS "simple request" (no
+    // preflight), so the completion reaches the Worker even while its
+    // origin allowlist lags the live domain. The Worker parses the body
+    // as JSON text regardless of Content-Type. Stats refresh still runs
+    // through fetch and simply stays hidden until the allowlist fix lands.
+    var payload = JSON.stringify({ category: state.category || "generic", minutes: state.round });
+    var sent = false;
+    try {
+      if (navigator.sendBeacon) {
+        sent = navigator.sendBeacon(API_BASE + "/api/complete", new Blob([payload], { type: "text/plain" }));
+      }
+    } catch (e) { sent = false; }
+    if (!sent) {
+      try {
+        fetch(API_BASE + "/api/complete", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payload, keepalive: true }).catch(function(){});
+      } catch (e) { /* silent: local save already done */ }
+    }
+    setTimeout(fetchStats, 800);
   }
 
   loadStats();
